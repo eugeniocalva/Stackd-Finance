@@ -6401,8 +6401,8 @@ Object.assign(window.Views, {
             <style>
               .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
               .toggle-switch input { opacity: 0; width: 0; height: 0; }
-              .toggle-switch .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 34px; }
-              .toggle-switch .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
+              .toggle-switch .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: background-color .2s ease, transform .2s var(--ease-sheet); border-radius: 34px; }
+              .toggle-switch .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: background-color .2s ease, transform .2s var(--ease-sheet); border-radius: 50%; }
               .toggle-switch input:checked + .slider { background-color: #34c759; }
               .toggle-switch input:checked + .slider:before { transform: translateX(22px); }
             </style>
@@ -9129,8 +9129,8 @@ Object.assign(window.Views, {
             <style>
               .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
               .toggle-switch input { opacity: 0; width: 0; height: 0; }
-              .toggle-switch .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 34px; }
-              .toggle-switch .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
+              .toggle-switch .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: background-color .2s ease, transform .2s var(--ease-sheet); border-radius: 34px; }
+              .toggle-switch .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: background-color .2s ease, transform .2s var(--ease-sheet); border-radius: 50%; }
               .toggle-switch input:checked + .slider { background-color: var(--color-primary); }
               .toggle-switch input:checked + .slider:before { transform: translateX(22px); }
             </style>

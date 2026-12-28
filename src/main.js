@@ -489,6 +489,63 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // 1.5.0 (AN-1): a sheet that has arrived may redraw its content freely
+  document.addEventListener('animationend', (e) => {
+    if (e.animationName !== 'sheet-up') return;
+    const sheet = e.target.closest('.modal-backdrop');
+    if (sheet) sheet.classList.add('is-settled');
+  });
+  // A sheet on its way out is still on screen: inert, so a second Enter on the
+  // button that closed it does nothing.
+  const sheetBox = document.getElementById('modal-container');
+  if (sheetBox && typeof window.MutationObserver === 'function') {
+    new window.MutationObserver((records) => records.forEach((r) => {
+      const el = r.target;
+      if (!el.classList.contains('modal-backdrop')) return;
+      const was = String(r.oldValue || '').split(/\s+/).includes('open');
+      const is = el.classList.contains('open');
+      if (was !== is) el.inert = !is;
+    })).observe(sheetBox, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  }
+  // (inert takes the focus away only at the next frame: a quick key still lands)
+  document.addEventListener('keydown', (e) => {
+    const sheet = e.target && e.target.closest && e.target.closest('.modal-backdrop');
+    if (sheet && sheet.inert) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  // The second tap of a double tap lands on the dimmed page while the sheet is
+  // still sliding up: it must not close what the first one opened.
+  document.addEventListener('click', (e) => {
+    const el = e.target;
+    if (!e.isTrusted || !el.classList || !el.classList.contains('modal-backdrop')) return; // Android Back clicks it from code
+    const content = el.querySelector('.modal-content');
+    const arriving = content && content.getAnimations && content.getAnimations().some(a => a.animationName === 'sheet-up');
+    if (arriving) e.stopPropagation();
+  }, true);
+
+  // 1.5.0 (AN-4): a switch whose change re-renders the page used to jump to its
+  // new side: the redrawn one now glides on from where the old one stood.
+  let flipped = null;
+  const switchLook = (id) => {
+    const input = document.getElementById(id);
+    const track = input && input.nextElementSibling;
+    return track ? { track, knob: getComputedStyle(track, '::before').transform, bg: getComputedStyle(track).backgroundColor } : null;
+  };
+  const glideSwitch = (id, was) => {
+    const now = switchLook(id);
+    if (!was || !now || !now.track.animate || (was.knob === now.knob && was.bg === now.bg)) return;
+    const timing = { duration: 200, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+    try {
+      now.track.animate({ transform: [was.knob, now.knob] }, { ...timing, pseudoElement: '::before' });
+      now.track.animate({ backgroundColor: [was.bg, now.bg] }, timing);
+    } catch (e) { /* an engine without pseudo-element animations: it jumps */ }
+  };
+  if (routerView) {
+    routerView.addEventListener('change', (e) => {
+      const isSwitch = e.target && e.target.id && e.target.closest && e.target.closest('.toggle-switch');
+      flipped = isSwitch ? { id: e.target.id, at: Date.now() } : null;
+    }, true);
+  }
+
   // 4. Main render loop (reactive to state changes)
   window.Store.subscribe((state) => {
     if (!routerView) return;
@@ -617,10 +674,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 1.5.0 (BUG-244): and the caret in it, or typing went in at the start
         let caret = null;
         try { caret = focused && typeof document.activeElement.selectionStart === 'number' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null; } catch (e) { caret = null; }
+        const gliding = !isEntry && flipped && Date.now() - flipped.at < 400 && !reducedMotionQuery.matches ? flipped.id : null;
+        const wasLook = gliding ? switchLook(gliding) : null;
         routerView.innerHTML = viewModule.render(state);
         if (viewModule.attachEvents) {
           viewModule.attachEvents(routerView, state, isEntry);
         }
+        if (wasLook) glideSwitch(gliding, wasLook);
         if (focused) {
           const keyed = [...routerView.querySelectorAll('[data-focus-key]')];
           const again = keyed.find(el => el.getAttribute('data-focus-key') === focused)

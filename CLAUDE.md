@@ -1007,6 +1007,39 @@ id BUG-249.
 - The software-rendered emulator (`-gpu swiftshader_indirect`) shows false "not
   responding" dialogs on cold start; use `-gpu host` to judge start-up.
 
+## Animations (1.5.0, 2026-12-27)
+
+Comment tag `// 1.5.0 (AN-N)`. Tokens in `variables.css`: `--dur-sheet` 300 ms,
+`--dur-sheet-out` 250 ms, `--ease-sheet`, `--press` / `--press-icon` /
+`--press-row`. All of it is off under reduced motion (a press dims instead).
+
+- **Sheets (AN-1).** `.modal-backdrop` is never `display: none` (nothing
+  animates out of it) nor `visibility: hidden` (a button with its own transition
+  could not take the focus as the sheet opens): without `.open` it is off screen
+  and untappable. Opening is the keyframe pair
+  `sheet-up` / `sheet-fade`, closing a transition; a `close()` drops `.open`
+  and removes the sheet after 300 ms. Only the dimming fades — no opacity on the
+  backdrop, it would make the sliding sheet see-through. `main.js` adds
+  `.is-settled` when a sheet has arrived, so a redraw of its content never slides
+  again; a redraw that replaces the backdrop itself must carry the class over
+  (RecurringSettingsModal). `Components._sheetSwap(container)` keeps the page
+  dimmed when `#active-modal` replaces another sheet.
+  A closing sheet is `inert` (it is still on screen for 250 ms) and a backdrop
+  tap is ignored while the sheet is arriving — both in `main.js`.
+- **Press (AN-2).** One rule at the end of `components.css` shrinks every button,
+  link and `[role]` control with the `scale` property (it adds to a transform).
+  Never write `transform: scale()` in an `:active` rule. Lists there pick the size
+  (rows, small icons) and what never shrinks (charts read by dragging, swipe rows,
+  a card being moved, disabled controls). A control with its own `transition` must
+  name `scale` in it.
+- **+ menu (AN-3)** grows from the + button (`BottomNav._growFrom` sets the
+  origin), tiles 40 ms apart (`.is-opening`).
+- **Switches (AN-4).** A switch whose change re-renders the page glides on from
+  where it stood (`glideSwitch` in `main.js`; the input needs an id).
+- **Budget bars (AN-5)** grow in 400 ms; the % shows from the first frame.
+- E2E: `motion.spec.js` (turns the suite's reduced motion off and pauses the
+  animations instead of racing them).
+
 ## User journey (UJ, 2026-11-08)
 
 `docs/user-journey-plan.md` is the reference. `docs/user-journey/inventory.md`

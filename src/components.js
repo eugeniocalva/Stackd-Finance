@@ -65,28 +65,28 @@ window.Components = {
     },
     render() {
       return `
-        <div class="nav-overlay" id="nav-overlay" aria-hidden="true" style="opacity: 0; pointer-events: none; position: fixed; inset: 0; background-color: rgba(0,0,0,0.3); background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 998; transition: opacity 0.3s ease;"></div>
+        <div class="nav-overlay" id="nav-overlay" aria-hidden="true" style="opacity: 0; pointer-events: none; position: fixed; inset: 0; background-color: rgba(0,0,0,0.3); background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 998; transition: opacity 0.25s ease;"></div>
         
-        <div class="nav-action-menu" id="nav-action-menu" inert aria-hidden="true" style="position: fixed; bottom: calc(100px + var(--safe-bottom)); left: max(var(--space-3), var(--safe-left)); right: max(var(--space-3), var(--safe-right)); margin-left: auto; max-width: 440px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-surface-elevated); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; padding: var(--space-4); box-shadow: 0 12px 40px var(--color-overlay); border: 1px solid var(--glass-border); z-index: 999; transform: translateY(20px) scale(0.9); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
+        <div class="nav-action-menu" id="nav-action-menu" inert aria-hidden="true" style="position: fixed; bottom: calc(100px + var(--safe-bottom)); left: max(var(--space-3), var(--safe-left)); right: max(var(--space-3), var(--safe-right)); margin-left: auto; max-width: 440px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-surface-elevated); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; padding: var(--space-4); box-shadow: 0 12px 40px var(--color-overlay); border: 1px solid var(--glass-border); z-index: 999; transform: scale(0.4); opacity: 0; pointer-events: none; transition: transform 0.25s var(--ease-sheet), opacity 0.15s ease, bottom 0.25s var(--ease-sheet);">
           ${window.Components.QuickAddCard.render()}
           <div class="qa-tiles" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
-            <a href="#add" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); transition: transform 0.2s ease;">
+            <a href="#add" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
               <div style="width: 44px; height: 44px; border-radius: 14px; background: var(--bg-surface-dim); color: var(--color-primary); display: flex; align-items: center; justify-content: center;"><i data-lucide="edit-3"></i></div>
               <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">${window.I18n.t('nav.addLog')}</span>
             </a>
-            <a href="#edit-account" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); transition: transform 0.2s ease;">
+            <a href="#edit-account" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
               <div style="width: 44px; height: 44px; border-radius: 14px; background: var(--bg-surface-dim); color: var(--color-primary); display: flex; align-items: center; justify-content: center;"><i data-lucide="landmark"></i></div>
               <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">${window.I18n.t('nav.addAccount')}</span>
             </a>
-            <a href="#debt" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); transition: transform 0.2s ease;">
+            <a href="#debt" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
               <div style="width: 44px; height: 44px; border-radius: 14px; background: var(--bg-surface-dim); color: var(--color-primary); display: flex; align-items: center; justify-content: center;"><i data-lucide="percent"></i></div>
               <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">${window.I18n.t('nav.debt')}</span>
             </a>
-            <a href="#edit-category" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); transition: transform 0.2s ease;">
+            <a href="#edit-category" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
               <div style="width: 44px; height: 44px; border-radius: 14px; background: var(--bg-surface-dim); color: var(--color-primary); display: flex; align-items: center; justify-content: center;"><i data-lucide="tag"></i></div>
               <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">${window.I18n.t('nav.addCategory')}</span>
             </a>
-            <a href="#settings" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: var(--space-3); transition: transform 0.2s ease;">
+            <a href="#settings" class="menu-action-item" style="text-decoration: none; background: var(--bg-surface-sunken); padding: var(--space-4) var(--space-2); border-radius: 20px; grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: var(--space-3);">
               <div style="width: 32px; height: 32px; border-radius: 10px; background: var(--bg-surface-dim); color: var(--text-secondary); display: flex; align-items: center; justify-content: center;"><i data-lucide="more-horizontal" style="width: 18px; height: 18px;"></i></div>
               <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);">${window.I18n.t('nav.othersSettings')}</span>
             </a>
@@ -215,14 +215,30 @@ window.Components = {
         menu.inert = false;
         menu.removeAttribute('aria-hidden');
         if (window.Components.QuickAddCard) window.Components.QuickAddCard._render(container);
+        this._growFrom(menu, fab);
         fab.style.color = 'var(--text-on-primary)';
         fab.style.background = 'var(--color-primary)';
         menu.style.opacity = '1';
         menu.style.pointerEvents = 'all';
-        menu.style.transform = 'translateY(0) scale(1)';
+        menu.style.transform = 'scale(1)';
         overlay.style.opacity = '1';
         overlay.style.pointerEvents = 'all';
       }
+    },
+    // 1.5.0 (AN-3): the menu grows out of the + button and folds back into it.
+    // Its resting box comes from the layout (offset sizes, used insets): it is
+    // scaled down while closed. The tiles follow 40 ms apart (.is-opening).
+    _growFrom(menu, fab) {
+      const cs = window.getComputedStyle ? window.getComputedStyle(menu) : {};
+      const f = fab.getBoundingClientRect();
+      const doc = document.documentElement;
+      const x = f.left + f.width / 2 - (doc.clientWidth - parseFloat(cs.right) - menu.offsetWidth);
+      const y = f.top + f.height / 2 - (doc.clientHeight - parseFloat(cs.bottom) - menu.offsetHeight);
+      if (Number.isFinite(x) && Number.isFinite(y)) menu.style.transformOrigin = `${Math.round(x)}px ${Math.round(y)}px`;
+      void menu.offsetWidth; // the closed state is drawn from the new origin first
+      menu.classList.add('is-opening');
+      clearTimeout(this._openingTimer);
+      this._openingTimer = setTimeout(() => menu.classList.remove('is-opening'), 600);
     },
     closeMenu(container) {
       const menu = container.querySelector('#nav-action-menu');
@@ -235,10 +251,10 @@ window.Components = {
       fab.setAttribute('aria-expanded', 'false');
       fab.style.color = 'var(--color-primary)';
       fab.style.background = ''; // Revert to CSS default (glassmorphic)
-      fab.style.transform = 'rotate(0deg)';
+      fab.style.transform = ''; // 1.5.0 (AN-3): 'rotate(0deg)' here kept the + from ever turning into an x
       menu.style.opacity = '0';
       menu.style.pointerEvents = 'none';
-      menu.style.transform = 'translateY(20px) scale(0.9)';
+      menu.style.transform = 'scale(0.4)';
       menu.inert = true;
       menu.setAttribute('aria-hidden', 'true');
       overlay.style.opacity = '0';
@@ -654,6 +670,12 @@ window.Components = {
     }
   },
 
+  // 1.5.0 (AN-1): a sheet about to take the place of another keeps the page
+  // dimmed instead of flashing it (used while the new markup is being built)
+  _sheetSwap(container) {
+    return container && container.querySelector && container.querySelector('.modal-backdrop') ? ' sheet-swap' : '';
+  },
+
   Modal: {
     show(options) {
       // 1.0.1 (BUG-20): in a delete confirmation saveText IS the safe action
@@ -681,7 +703,7 @@ window.Components = {
       } = options;
       const container = document.getElementById('modal-container');
       container.innerHTML = `
-        <div class="modal-backdrop" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"${dismissible ? '' : ' data-back-swallow'}>
+        <div class="modal-backdrop${window.Components._sheetSwap(container)}" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"${dismissible ? '' : ' data-back-swallow'}>
           <div class="modal-content">
             <div class="modal-handle"${dismissible ? '' : ' style="visibility: hidden;" aria-hidden="true"'}></div>
             <div class="modal-header-container">
@@ -866,7 +888,7 @@ window.Components = {
     show() {
       const container = document.getElementById('modal-container');
       container.innerHTML = `
-        <div class="modal-backdrop" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop${window.Components._sheetSwap(container)}" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="modal-content">
             <div class="modal-handle"></div>
             <div class="modal-header-container">
@@ -940,7 +962,7 @@ window.Components = {
     show() {
       const container = document.getElementById('modal-container');
       container.innerHTML = `
-        <div class="modal-backdrop" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop${window.Components._sheetSwap(container)}" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="modal-content" style="display: flex; flex-direction: column; height: calc(90vh - var(--safe-top));">
             <div class="modal-handle"></div>
             <div class="modal-header-container">
@@ -1092,7 +1114,7 @@ window.Components = {
 
       const container = document.getElementById('modal-container');
       container.innerHTML = `
-        <div class="modal-backdrop" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop${window.Components._sheetSwap(container)}" id="active-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="modal-content" style="display: flex; flex-direction: column; height: calc(90vh - var(--safe-top));">
             <div class="modal-handle"></div>
             <div class="modal-header-container">
@@ -1289,6 +1311,7 @@ window.Components = {
             </div>
           </div>
         </div>`;
+      document.getElementById('active-icon-picker')?.remove(); // opened twice: never two copies
       container.appendChild(div.firstElementChild);
       
       requestAnimationFrame(() => {
@@ -1299,7 +1322,7 @@ window.Components = {
           // 1.5.0 (GL-8): twenty goal icons need no search (and no keyboard)
           if (searchInput && context === 'goal') searchInput.hidden = true;
           else if (searchInput) {
-            searchInput.focus();
+            searchInput.focus({ preventScroll: true }); // 1.5.0 (AN-1): the sheet is still sliding up
           }
         }
       });
@@ -1942,8 +1965,8 @@ window.Components = {
 
       container.appendChild(wrapper);
       paint();
-      // 1.5.0 (BUG-208): the sheet is display:none until .open, so the focus
-      // paint() asks for lands only now
+      // 1.5.0 (BUG-208): asks again if paint() could not place the focus
+      // before the sheet opened
       requestAnimationFrame(() => {
         if (!wrapper.isConnected) return;
         wrapper.classList.add('open');
@@ -2401,7 +2424,7 @@ window.Components = {
           </div>`;
         
         const existing = document.getElementById('recurring-settings-modal');
-        if (existing) existing.remove();
+        if (existing) { existing.remove(); div.firstElementChild.classList.add('is-settled'); } // 1.5.0 (AN-1): a redraw does not slide in again
         container.appendChild(div.firstElementChild);
         window.StackdHydrateIcons?.();
         attachInternalEvents();
@@ -2550,6 +2573,7 @@ window.Components = {
             </style>
           </div>
         </div>`;
+      document.getElementById('active-freq-picker')?.remove(); // opened twice: never two copies
       container.appendChild(div.firstElementChild);
       
       requestAnimationFrame(() => {
@@ -2777,6 +2801,7 @@ window.Components = {
         </div>
       `;
       
+      document.getElementById('active-list-picker')?.remove(); // opened twice: never two copies
       container.appendChild(div.firstElementChild);
       if (window.StackdHydrateIcons) window.StackdHydrateIcons();
       

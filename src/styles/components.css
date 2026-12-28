@@ -116,10 +116,6 @@
   letter-spacing: -0.01em;
 }
 
-.btn:active {
-  transform: scale(0.96);
-}
-
 .btn-primary {
   background: var(--color-primary);
   color: var(--text-on-primary);
@@ -422,7 +418,6 @@ body.keyboard-active .bottom-nav {
 }
 
 .nav-fab:active {
-  transform: scale(0.9);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
@@ -459,17 +454,13 @@ body.keyboard-active .bottom-nav {
   opacity: 0;
   transform: translateY(10px);
   pointer-events: none;
-  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-spring);
+  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-spring), scale 0.15s var(--ease-sheet);
 }
 
 .view-container.is-deep-scrolled .history-to-top {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
-}
-
-.history-to-top:active {
-  transform: scale(0.9);
 }
 
 /* Same rule family as the bottom nav: slide out of the way for the keyboard. */
@@ -484,7 +475,6 @@ body.keyboard-active .history-to-top {
 }
 
 .menu-action-item:active {
-  transform: scale(0.92);
   background: var(--bg-surface-sunken) !important;
 }
 
@@ -602,7 +592,6 @@ body.keyboard-active .history-to-top {
 
 .list-item:active {
   background-color: var(--bg-surface-sunken);
-  transform: scale(0.99);
 }
 
 /* Swipe Actions Logic (v0.61) */
@@ -650,12 +639,8 @@ body.keyboard-active .history-to-top {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.1s ease, background 0.2s ease;
+  transition: transform 0.1s ease, background 0.2s ease, scale 0.15s var(--ease-sheet);
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-.swipe-action-btn:active {
-  transform: scale(0.92);
 }
 
 .swipe-action-btn.edit {
@@ -789,22 +774,35 @@ body.keyboard-active .history-to-top {
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--color-overlay);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: transparent;
+  backdrop-filter: blur(0);
+  -webkit-backdrop-filter: blur(0);
   z-index: var(--z-modal-backdrop);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  display: none;
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
-}
-
-.modal-backdrop.open {
+  /* 1.5.0 (AN-1): never display: none — nothing moves out of or into it, so
+     sheets used to pop in and out. Not visibility: hidden either: a button with
+     its own transition fades it in, and cannot take the focus meanwhile. A
+     sheet without .open is off screen, see-through and untappable, and main.js
+     makes a closing one inert. Opening is a keyframe animation (it needs no
+     earlier frame), closing a transition; every close() removes the sheet
+     300 ms later. Only the dimming fades: an opacity here would make the sheet
+     see-through while it slides. */
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  opacity: 1;
+  pointer-events: none;
+  transition: background-color var(--dur-sheet-out) ease, backdrop-filter var(--dur-sheet-out) ease,
+    -webkit-backdrop-filter var(--dur-sheet-out) ease;
+}
+
+.modal-backdrop.open {
+  pointer-events: auto;
+  background: var(--color-overlay);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: none;
+  animation: sheet-fade var(--dur-sheet) ease backwards;
 }
 
 .modal-content {
@@ -818,14 +816,38 @@ body.keyboard-active .history-to-top {
   max-width: 600px;
   max-height: calc(90vh - var(--safe-top));
   overflow-y: auto;
-  transform: translateY(100%);
-  transition: transform 0.5s var(--ease-spring);
+  transform: translateY(calc(100% + 80px)); /* 80px: its shadow reaches above it */
+  transition: transform var(--dur-sheet-out) var(--ease-sheet);
   box-shadow: 0 -20px 60px var(--color-overlay);
   max-height: 92vh;
 }
 
 .modal-backdrop.open .modal-content {
   transform: translateY(0);
+  animation: sheet-up var(--dur-sheet) var(--ease-sheet) backwards;
+}
+
+/* a half-swiped sheet keeps an inline translateY(0): closing still slides */
+.modal-backdrop:not(.open) .modal-content { transform: translateY(calc(100% + 80px)) !important; }
+
+/* main.js marks a sheet once it has arrived: many redraw their content while
+   open, and a redraw must not slide in again */
+.modal-backdrop.is-settled,
+.modal-backdrop.is-settled .modal-content { animation: none; }
+
+/* one sheet taking the place of another: the page stays dimmed */
+.modal-backdrop.sheet-swap { animation: none; }
+
+@keyframes sheet-fade {
+  from { background-color: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal-backdrop .modal-content { animation: none; transition: none; }
+  .modal-backdrop.open,
+  .modal-backdrop.open .modal-content { animation: none; }
 }
 
 .modal-handle {
@@ -860,7 +882,6 @@ body.keyboard-active .history-to-top {
 }
 
 .modal-close-btn:active {
-  transform: scale(0.9);
   background: var(--border-color);
 }
 
@@ -920,10 +941,6 @@ body.keyboard-active .history-to-top {
 #afm-show-all:hover {
   background: var(--color-primary-bg, #f0f0f0) !important;
   transform: translateY(-1px);
-}
-
-#afm-show-all:active {
-  transform: translateY(0) scale(0.95);
 }
 
 /* On small screens, make modal full screen when keyboard is open if needed */
@@ -1054,7 +1071,6 @@ a:focus-visible,
 }
 
 .wallet-card:active {
-  transform: scale(0.96);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
@@ -1155,7 +1171,6 @@ a:focus-visible,
 
 .account-edit-trigger:active {
   background: var(--bg-surface-dim);
-  transform: scale(0.9);
 }
 
 .btn-add-wallet-card {
@@ -1178,7 +1193,6 @@ a:focus-visible,
 
 .btn-add-wallet-card:active {
   background: var(--bg-surface-sunken);
-  transform: scale(0.98);
 }
 
 /* Advanced Scrollable Filter Bar (v0.55; chromeless since v0.78)
@@ -1314,7 +1328,6 @@ a:focus-visible,
 }
 
 .btn-month-nav:active {
-  transform: scale(0.9);
   background: var(--color-primary-bg);
   color: var(--color-primary);
 }
@@ -1378,7 +1391,9 @@ a:focus-visible,
 }
 
 .calendar-day.empty { cursor: default; }
-.calendar-day:not(.empty):active { transform: scale(0.85); background: var(--color-primary-bg); }
+.calendar-day:not(.empty):active {
+  background: var(--color-primary-bg);
+}
 
 .calendar-day.selected {
   background: var(--color-primary) !important;
@@ -1676,10 +1691,6 @@ a:focus-visible,
   box-shadow: none;
 }
 
-.chart-toggle-btn:active {
-  transform: scale(0.95);
-}
-
 /* 1.2.2 (HG-8): the donut no longer sits beside its legend on wide screens —
    the ring is always stacked above the legend (see the HG-8 block at the
    end of this file). */
@@ -1770,12 +1781,7 @@ a:focus-visible,
 .debt-loan-item,
 .debt-sim-item {
   transition: transform 0.2s var(--ease-spring),
-              box-shadow 0.2s var(--ease-spring);
-}
-.debt-type-tile:active,
-.debt-loan-item:active,
-.debt-sim-item:active {
-  transform: scale(0.98);
+              box-shadow 0.2s var(--ease-spring), scale 0.15s var(--ease-sheet);
 }
 
 /* Visually Hidden Utility for WCAG 2.2 Screen Reader Compliance */
@@ -1870,7 +1876,6 @@ a:focus-visible,
 }
 
 .modal-btn-icon-left:active {
-  transform: scale(0.9);
   background: var(--bg-surface-dim);
 }
 
@@ -2010,10 +2015,6 @@ a:focus-visible,
   background: var(--color-primary-dim);
 }
 
-.btn-save-filters:active {
-  transform: scale(0.98);
-}
-
 /* --- Toggle Switch Styling --- */
 .toggle-switch {
   position: relative;
@@ -2037,7 +2038,7 @@ a:focus-visible,
   right: 0;
   bottom: 0;
   background-color: var(--bg-surface-dim);
-  transition: 0.3s;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease-sheet);
   border-radius: 34px;
 }
 
@@ -2049,7 +2050,7 @@ a:focus-visible,
   left: 4px;
   bottom: 4px;
   background-color: #ffffff;
-  transition: 0.3s;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease-sheet);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -2121,10 +2122,6 @@ a:focus-visible,
   flex-shrink: 0;
   gap: 4px;
   transition: all 0.2s ease;
-}
-
-.btn-selection-action:active {
-  transform: scale(0.96);
 }
 
 .btn-selection-delete {
@@ -2204,11 +2201,7 @@ a:focus-visible,
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-
-.widget-pill-btn:active {
-  transform: scale(0.96);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, scale 0.15s var(--ease-sheet);
 }
 
 .widget-pill-btn.is-active,
@@ -2395,12 +2388,11 @@ a:focus-visible,
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease, scale 0.15s var(--ease-sheet);
 }
 
 .widget-empty-cta:active {
   background: var(--bg-surface-sunken);
-  transform: scale(0.99);
 }
 
 .widget-empty-cta-title {
@@ -2523,12 +2515,11 @@ a:focus-visible,
   background: var(--bg-surface);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease, scale 0.15s var(--ease-sheet);
 }
 
 .widget-gallery-card:active {
   background: var(--bg-surface-sunken);
-  transform: scale(0.98);
 }
 
 .widget-gallery-icon {
@@ -2811,7 +2802,7 @@ a:focus-visible,
   cursor: pointer;
   position: relative;
   touch-action: manipulation;
-  transition: width 0.2s ease, background-color 0.2s ease;
+  transition: width 0.2s ease, background-color 0.2s ease, scale 0.15s var(--ease-sheet);
 }
 
 /* v0.79: 8px dots are unhittable on a phone (app convention is 48px targets).
@@ -3076,7 +3067,7 @@ a:focus-visible,
   cursor: pointer;
   position: relative;
   touch-action: manipulation;
-  transition: width 0.2s ease, background-color 0.2s ease;
+  transition: width 0.2s ease, background-color 0.2s ease, scale 0.15s var(--ease-sheet);
 }
 
 .home-pager-dot::after {
@@ -3827,11 +3818,7 @@ a:focus-visible,
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease;
-}
-
-.privacy-pill:active {
-  transform: scale(0.97);
+  transition: transform 0.15s ease, scale 0.15s var(--ease-sheet);
 }
 
 .privacy-pill-icon {
@@ -4123,7 +4110,7 @@ a:focus-visible,
 @media (prefers-reduced-motion: no-preference) {
   .insight-highlight,
   .insight-row {
-    transition: background-color var(--dur-quick, 0.15s) ease;
+    transition: background-color var(--dur-quick, 0.15s) ease, scale 0.15s var(--ease-sheet);
   }
 }
 
@@ -4914,9 +4901,8 @@ a:focus-visible,
   background: var(--color-primary);
   color: var(--text-on-primary);
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, scale 0.15s var(--ease-sheet);
 }
-.period-arrow:active { transform: scale(0.94); }
 .period-arrow svg, .period-arrow [data-lucide] { width: 20px; height: 20px; stroke-width: 2.4; }
 .period-label {
   min-height: 44px;
@@ -5081,7 +5067,6 @@ a:focus-visible,
   -webkit-user-select: none;
   user-select: none;
 }
-.history-list .swipe-content:active { transform: none; }
 .history-list .swipe-container.is-open .swipe-content { will-change: transform; }
 .history-list .swipe-container .swipe-actions { visibility: hidden; }
 .history-list .swipe-container.is-open .swipe-actions { visibility: visible; }
@@ -5176,7 +5161,6 @@ a:focus-visible,
    selection bar keeps its own spacing. */
 .history-header-sticky > .page-header:not(.contextual-header-bar) { margin-bottom: var(--space-6); }
 .period-arrow:disabled { opacity: 0.35; cursor: default; }
-.period-arrow:disabled:active { transform: none; }
 
 /* 1.2.2 (phone check 2026-11-08) Every full-screen page's close ✕ is a
    primary button like the period arrows: a 44 px filled circle. It hangs
@@ -5194,9 +5178,8 @@ a:focus-visible,
   background: var(--color-primary);
   color: var(--text-on-primary);
   text-decoration: none;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, scale 0.15s var(--ease-sheet);
 }
-.page-close:active { transform: scale(0.94); }
 .page-close svg, .page-close [data-lucide] { width: 20px; height: 20px; stroke-width: 2.4; }
 .page-close:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
@@ -5524,7 +5507,6 @@ button.page-close { border: none; cursor: pointer; padding: 0; }
 }
 .cat-act[data-act="tags"] { color: var(--cat-color, var(--text-primary)); }
 .cat-act svg, .cat-act [data-lucide] { width: 22px; height: 22px; }
-.cat-act:active { transform: scale(0.94); }
 .cat-act:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .cat-swipe-content {
   position: relative;
@@ -6081,14 +6063,15 @@ button.page-close { border: 0; padding: 0; cursor: pointer; }
   color: var(--color-expense-text);
 }
 
-/* The fill grows in on a Goals entry render only (.is-entering), after the
-   view-transition snapshot; the label waits for it. */
+/* The fill grows in on a Budget entry render only (.is-entering). 1.5.0 (AN-5):
+   the % is there from the first frame, in the ink that reads on the empty
+   track, and changes ink as the fill passes under it. */
 @media (prefers-reduced-motion: no-preference) {
   .budget-list.is-entering .bdg-bar-fill {
-    animation: bdgBarIn 700ms var(--ease-spring) var(--dur-view) both;
+    animation: bdgBarIn 400ms var(--ease-spring) both;
   }
   .budget-list.is-entering .bdg-bar-label {
-    animation: bdgLabelIn 200ms ease calc(var(--dur-view) + 600ms) both;
+    animation: bdgLabelInk 260ms ease both;
   }
 }
 
@@ -6096,8 +6079,8 @@ button.page-close { border: 0; padding: 0; cursor: pointer; }
   from { width: 0; }
 }
 
-@keyframes bdgLabelIn {
-  from { opacity: 0; }
+@keyframes bdgLabelInk {
+  0%, 40% { color: var(--text-secondary); }
 }
 
 
@@ -6128,7 +6111,7 @@ button.page-close { border: 0; padding: 0; cursor: pointer; }
 /* .nav-item has `transition: all`: never animate a tab's size or position,
    or a width change is caught half-way (and every layout pass replays it) */
 .nav-track .nav-item {
-  transition-property: color, background-color, opacity, transform;
+  transition-property: color, background-color, opacity, transform, scale;
 }
 .nav-track[data-fade-r]:not([data-fade-l]) {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
@@ -6371,4 +6354,61 @@ button.goal-line { cursor: pointer; }
    label stays for screen readers only */
 @media (max-width: 379px) {
   .contextual-header-bar .selection-count-label { clip-path: inset(50%); }
+}
+
+/* 1.5.0 (AN-2): one press effect. Everything you can tap shrinks a little under
+   the finger and comes back when it is let go. `scale` is its own property, so
+   it adds to a transform instead of replacing it. New controls get it for free;
+   only the size of the shrink is chosen here. */
+:where(button, a[href], summary, .btn, .toggle-switch, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+  transition: scale 0.15s var(--ease-sheet);
+}
+:where(button, a[href], summary, .btn, .toggle-switch, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active {
+  scale: var(--press);
+}
+
+/* wide rows and cards */
+:is(a.card, .card > a, div[role="button"], .list-item, .debt-type-tile, .debt-loan-item, .debt-sim-item,
+  .btn-add-wallet-card, .widget-empty-cta, .widget-gallery-card, .widget-balances-row, .period-custom-row, .insight-row,
+  .insight-highlight, .goal-sugg-toggle, .donut-tag-row, .tps-create, .tps-menu-item):active {
+  scale: var(--press-row);
+}
+
+/* small round and icon-only controls: 4% of 40 px can't be seen */
+:is(.nav-item, .nav-fab, .history-to-top, .modal-close-btn, .modal-btn-close, .modal-btn-icon-left,
+  .account-edit-trigger, .btn-month-nav, .period-arrow, .period-filter-btn, .calendar-day, .page-close,
+  .nav-order-btn, .home-pager-dot):active {
+  scale: var(--press-icon);
+}
+
+.wallet-card:active { scale: var(--press); }
+
+/* never: a chart you read by dragging, a row you swipe, a card being moved, a
+   control that is off */
+:is(#chart-card-container, #netflow-pane, .swipe-content, .cat-swipe-content, .is-lifted, .is-dragging,
+  .calendar-day.empty, :disabled, [aria-disabled="true"]):active {
+  scale: none;
+}
+.cat-swipe-content:active { background: var(--bg-surface-sunken); }
+
+/* 1.5.0 (AN-3): the + menu's tiles follow the menu, 40 ms apart */
+.nav-action-menu.is-opening .menu-action-item {
+  animation: menu-tile-in 200ms var(--ease-sheet) backwards;
+}
+.nav-action-menu.is-opening .menu-action-item:nth-child(1) { animation-delay: 40ms; }
+.nav-action-menu.is-opening .menu-action-item:nth-child(2) { animation-delay: 80ms; }
+.nav-action-menu.is-opening .menu-action-item:nth-child(3) { animation-delay: 120ms; }
+.nav-action-menu.is-opening .menu-action-item:nth-child(4) { animation-delay: 160ms; }
+.nav-action-menu.is-opening .menu-action-item:nth-child(5) { animation-delay: 200ms; }
+
+@keyframes menu-tile-in {
+  from { opacity: 0; translate: 0 12px; }
+}
+
+/* reduced motion: a press dims instead of shrinking, the menu just appears */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], summary, .btn, .toggle-switch, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active { opacity: 0.7; }
+  :is(button, a, summary, div, label, span):active { scale: none !important; }
+  .nav-action-menu { transition: none !important; transform: none !important; }
+  .nav-action-menu.is-opening .menu-action-item { animation: none; }
 }
