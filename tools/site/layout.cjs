@@ -30,6 +30,10 @@ const PLAY = 'https://play.google.com/store/apps/details?id=com.stackd.finance';
 // The App Store record "Stack'd Finance" (Apple ID 6816636640); without a
 // storefront in the path Apple opens the visitor's own country.
 const APP_STORE = 'https://apps.apple.com/app/id6816636640';
+// Stack'd Minimalist: the web app, and its own legal pages (English only),
+// which live with it. The stores follow later.
+const MINIMALIST = 'https://minimalist.stackdplatform.com';
+const MINIMALIST_URLS = { web: `${MINIMALIST}/`, privacy: `${MINIMALIST}/privacy`, terms: `${MINIMALIST}/terms`, deletion: `${MINIMALIST}/account-deletion` };
 const PLAY_HL = { fr: 'fr', it: 'it', es: 'es', pt: 'pt-PT' };
 
 // Site copy, one table per language (tools/site/strings/<lang>.cjs). A missing
@@ -39,7 +43,8 @@ const S = Object.fromEntries(LANGS
   .filter(l => fs.existsSync(path.join(__dirname, 'strings', `${l}.cjs`)))
   .map(l => [l, require(`./strings/${l}.cjs`)]));
 
-// page: '' (home), 'support', 'privacy', 'terms'.
+// page: '' (the studio), 'finance', 'minimalist', and Stack'd Finance's
+// 'support', 'privacy' and 'terms', whose addresses the store listings use.
 const href = (lang, page) => (lang === 'en' ? '/' : `/${lang}/`) + page;
 const urlFor = (lang, page) => ORIGIN + href(lang, page);
 const playUrl = (lang) => (PLAY_HL[lang] ? `${PLAY}&amp;hl=${PLAY_HL[lang]}` : PLAY);
@@ -57,6 +62,11 @@ const fill = (str, vars = {}) => String(str).replace(/\{(\w+)\}/g, (m, k) => {
   if (k in vars) return vars[k];
   throw new Error(`unfilled placeholder ${m} in: ${str}`);
 });
+
+// The link preview per page: Finance's for its own pages, og-<page>.png for
+// the studio and Minimalist (tools/site/make-og.cjs).
+const OG = { '': 'og-studio', minimalist: 'og-minimalist' };
+const ogAlt = (s, page) => (page === '' ? s.home.description : page === 'minimalist' ? s.minimalist.ogAlt : s.ogAlt);
 
 // ld: an optional JSON-LD <script> block (tools/site/jsonld.cjs), placed
 // after the meta tags.
@@ -78,11 +88,11 @@ const head = ({ lang, page, title, description, alternates = true, noindex = fal
       `  <meta property="og:title" content="${attr(title)}">`,
       `  <meta property="og:description" content="${attr(description)}">`,
       `  <meta property="og:locale" content="${s.ogLocale}">`,
-      `  <meta property="og:image" content="${ORIGIN}/img/og.png">`,
+      `  <meta property="og:image" content="${ORIGIN}/img/${OG[page] || 'og'}.png">`,
       '  <meta property="og:image:type" content="image/png">',
       '  <meta property="og:image:width" content="1200">',
       '  <meta property="og:image:height" content="630">',
-      `  <meta property="og:image:alt" content="${attr(s.ogAlt)}">`,
+      `  <meta property="og:image:alt" content="${attr(ogAlt(s, page))}">`,
       '  <meta name="twitter:card" content="summary_large_image">'
     );
     if (ld) links.push(ld);
@@ -95,18 +105,18 @@ const head = ({ lang, page, title, description, alternates = true, noindex = fal
 ${links.join('\n')}
   <meta name="theme-color" content="#f4f7f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="${ver('/img/icon-512.webp')}" type="image/webp">
-  <link rel="apple-touch-icon" href="${ver('/img/icon.png')}">
+  <link rel="icon" href="${ver('/img/studio-512.webp')}" type="image/webp">
+  <link rel="apple-touch-icon" href="${ver('/img/studio.png')}">
   <link rel="stylesheet" href="${ver('/styles.css')}">
 </head>`;
 };
 
-const MARK = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
+// The studio's mark: the three layers both app logos share. Finance adds an
+// arrow to them, Minimalist a check.
+const MARK = `<svg class="mark" viewBox="4 6 26 23" aria-hidden="true" fill="currentColor">
         <polygon points="17,6 28,12 17,18 6,12"/>
         <path d="M6 17 L11 14.5 L17 18 L23 14.5 L28 17 L17 23 Z"/>
         <path d="M4 22 L10 19 L17 23 L24 19 L30 22 L17 29 Z"/>
-        <rect x="36" y="16" width="5" height="22"/>
-        <polygon points="38.5,4 45,16 32,16"/>
       </svg>`;
 
 const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
@@ -129,9 +139,9 @@ ${items}
       </details>`;
 };
 
-// current: 'home' | 'privacy' | 'support' | 'terms' | null. page: this page's
-// own slug, for the language menu. On Home the Privacy link is the on-page
-// section, as it always was; elsewhere it is the policy.
+// current: 'home' | 'finance' | 'minimalist' | 'support' | null. page: this
+// page's own slug, for the language menu. The two app links stay on phones,
+// where the other links are hidden. Only Finance's page has something to get.
 const header = ({ lang, current, page }) => {
   const n = S[lang].nav;
   const home = href(lang, '');
@@ -144,12 +154,11 @@ const header = ({ lang, current, page }) => {
       Stack'd <small>Development Studio</small>
     </a>
     <nav class="nav" aria-label="${attr(n.label)}">
-      <a href="${onHome ? '' : home}#app">${n.app}</a>
-      <a href="${onHome ? '#privacy' : href(lang, 'privacy')}"${cur('privacy')}>${n.privacy}</a>
+      <a class="app" href="${href(lang, 'finance')}"${cur('finance')}>Finance</a>
+      <a class="app" href="${href(lang, 'minimalist')}"${cur('minimalist')}>Minimalist</a>
       <a href="${onHome ? '' : home}#studio">${n.studio}</a>
       <a href="${href(lang, 'support')}"${cur('support')}>${n.support}</a>
-      ${langMenu(lang, page)}
-      <a class="btn btn-primary btn-sm" href="${onHome ? '' : home}#get">${n.get}</a>
+      ${langMenu(lang, page)}${current === 'finance' ? `\n      <a class="btn btn-primary btn-sm" href="#get">${n.get}</a>` : ''}
     </nav>
   </div>
 </header>`;
@@ -159,13 +168,28 @@ const footer = ({ lang, trademark = false }) => {
   const f = S[lang].footer;
   return `<footer class="site-footer">
   <div class="wrap">
-    <span>© 2026 Stack'd Development Studio</span>
     <nav aria-label="${attr(f.label)}">
-      <a href="${href(lang, 'privacy')}">${f.privacy}</a>
-      <a href="${href(lang, 'terms')}">${f.terms}</a>
-      <a href="${href(lang, 'support')}">${f.support}</a>
-      <!--email_off--><a href="mailto:${CONTACT}">${f.contact}</a><!--/email_off-->
-    </nav>${trademark ? `\n    <span class="legal">${f.trademark}</span>` : ''}
+      <div>
+        <b>Finance</b>
+        <a href="${href(lang, 'finance')}">${f.about}</a>
+        <a href="${href(lang, 'support')}">${f.support}</a>
+        <a href="${href(lang, 'privacy')}">${f.privacy}</a>
+        <a href="${href(lang, 'terms')}">${f.terms}</a>
+      </div>
+      <div>
+        <b>Minimalist</b>
+        <a href="${href(lang, 'minimalist')}">${f.about}</a>
+        <a href="${href(lang, 'minimalist')}#questions">${f.questions}</a>
+        <a href="${MINIMALIST_URLS.privacy}"${lang === 'en' ? '' : ' hreflang="en"'}>${f.privacy}</a>
+        <a href="${MINIMALIST_URLS.terms}"${lang === 'en' ? '' : ' hreflang="en"'}>${f.terms}</a>
+      </div>
+      <div>
+        <b>${S[lang].nav.studio}</b>
+        <a href="${href(lang, '')}">${f.home}</a>
+        <!--email_off--><a href="mailto:${CONTACT}">${f.contact}</a><!--/email_off-->
+      </div>
+    </nav>
+    <span>© 2026 Stack'd Development Studio</span>${trademark ? `\n    <span class="legal">${f.trademark}</span>` : ''}
   </div>
 </footer>`;
 };
@@ -180,5 +204,5 @@ const write = (rel, html) => {
 
 module.exports = {
   APP, SITE, ORIGIN, LANGS, CONTACT, S,
-  APP_STORE, ver, href, urlFor, playUrl, attr, fill, head, header, footer, langMenu, write
+  APP_STORE, MINIMALIST_URLS, ver, href, urlFor, playUrl, attr, fill, head, header, footer, langMenu, write
 };

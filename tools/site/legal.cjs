@@ -81,15 +81,15 @@ const page = ({ lang, kind, ids, prefix, title, meta, seeOther, otherPage }) => 
   return `<!DOCTYPE html>
 <html lang="${lang}">
 ${MARK}
-${head({ lang, page: kind, title: `${title} · Stack'd`, description: meta })}
+${head({ lang, page: kind, title: `${title} · Stack'd Finance`, description: meta })}
 <body>
 
-${header({ lang, current: kind === 'privacy' ? 'privacy' : null, page: kind })}
+${header({ lang, current: null, page: kind })}
 
 <main class="doc">
   <div class="wrap">
     <div class="doc-head">
-      <p class="eyebrow">Stack'd · ${title}</p>
+      <p class="eyebrow">Stack'd Finance · ${title}</p>
       <h1>${title}</h1>
       <p class="lede">${t('terms.intro')}</p>
       <p class="meta">${t('terms.lastUpdated').replace('{date}', t('terms.updatedDate'))} · <a href="${L.href(lang, otherPage)}">${seeOther}</a></p>
@@ -131,8 +131,9 @@ for (const lang of TRANSLATED) {
 }
 
 // ── The hand-written English pages: shared header and footer ───────────────
-// Only the <header> and <footer> blocks are replaced; everything between them
-// stays hand-written.
+// Only the <header> and <footer> blocks are replaced, and the version stamps
+// and icons in the <head> brought up to date; everything else stays
+// hand-written.
 const warn = [];
 for (const kind of ['privacy', 'terms']) {
   const file = path.join(SITE, `${kind}.html`);
@@ -142,8 +143,9 @@ for (const kind of ['privacy', 'terms']) {
     continue;
   }
   const after = before
-    .replace(/<header class="site-header">[\s\S]*?<\/header>/, header({ lang: 'en', current: kind === 'privacy' ? 'privacy' : null, page: kind }))
-    .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, footer({ lang: 'en' }));
+    .replace(/<header class="site-header">[\s\S]*?<\/header>/, header({ lang: 'en', current: null, page: kind }))
+    .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, footer({ lang: 'en' }))
+    .replace(/(href|src)="(\/[^"?]+)\?v=[0-9a-f]+"/g, (m, k, url) => `${k}="${L.ver(url.replace('/img/icon-512.webp', '/img/studio-512.webp').replace('/img/icon.png', '/img/studio.png'))}"`);
   if (after !== before) { fs.writeFileSync(file, after); written.push(`${kind}.html (header, footer)`); }
 }
 

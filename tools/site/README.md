@@ -6,20 +6,29 @@ this repo's `playwright`, `sharp` and dictionaries — and because Cloudflare
 Pages publishes every file in the site repo, so a build tool committed there
 would be served as a stray page.
 
-The site is in the app's five languages (`docs/site-i18n-plan.md`). English
-lives at the root (`/`, `/support`, `/privacy`, `/terms` — the store-listing
-URLs), the others under `/fr/`, `/it/`, `/es/`, `/pt/`.
+The site presents Stack'd Development Studio and its two apps: the studio's
+home (`/`), Stack'd Finance (`/finance`) and Stack'd Minimalist
+(`/minimalist`). `/support`, `/privacy` and `/terms` belong to Finance: they
+are the URLs in its store listings. Minimalist's legal pages live with its web
+app, at minimalist.stackdplatform.com.
+
+The site is in five languages (`docs/site-i18n-plan.md`). English lives at the
+root, the others under `/fr/`, `/it/`, `/es/`, `/pt/`. Minimalist itself is in
+English only for now; its page says so, and its screens and screen names are
+the same in every language.
 
 | Script | Produces |
 |---|---|
-| `pages.cjs` | `index.html`, `support.html`, `404.html` at the root and in each `<lang>/`, from `strings/<lang>.cjs` + `layout.cjs` |
+| `pages.cjs` | `index.html`, `finance.html`, `minimalist.html`, `support.html`, `404.html` at the root and in each `<lang>/`, from `strings/<lang>.cjs` + `layout.cjs` |
 | `legal.cjs` | `<lang>/privacy.html`, `<lang>/terms.html` from the app's dictionaries; also writes the shared header and footer into the hand-written English `privacy.html` / `terms.html` |
 | `screens.cjs` | `img/{home-dark,home-light,history-dark,debt-dark}.webp` and the same under `img/<lang>/` — real app screens, 390×844 @2x |
-| `make-og.cjs` | `img/og.png` — the 1200×630 link-preview image, rendered from `og.html` (English only, decision D7) |
-| `jsonld.cjs` | nothing by itself — the schema.org JSON-LD that `pages.cjs` puts in the `<head>` of Home (`MobileApplication` + studio `Organization` + `WebSite`) and Support (`FAQPage` from the page's own FAQ strings). Run it to check the written pages: every block parses, carries what Google's rich results need, has no rating and no unescaped `<`, `>`, `&` or `@` |
+| `minimalist-screens.cjs` | `img/minimalist/*.webp` — Stack'd Minimalist's screens, phone and computer, from a checkout of that repo with example data |
+| `icons.cjs` | `img/studio-512.webp`, `img/studio.png` (the studio's icon: the three layers alone) and `img/minimalist/icon.svg` |
+| `make-og.cjs` | `img/og-studio.png`, `img/og-minimalist.png` and `img/og.png` (Finance) — the 1200×630 link-preview images, rendered from `og.html` (English only, decision D7) |
+| `jsonld.cjs` | nothing by itself — the schema.org JSON-LD that `pages.cjs` puts in the `<head>` of Home (studio `Organization` + `WebSite`), Finance (`MobileApplication`), Minimalist (`WebApplication` + `FAQPage`) and Support (`FAQPage` from the page's own FAQ strings). Run it to check the written pages: every block parses, carries what Google's rich results need, has no rating and no unescaped `<`, `>`, `&` or `@` |
 | `sitemap.cjs` | `sitemap.xml` |
 | `redirect-check.cjs` | nothing — tests the site's language redirect, `StackdSite/functions/_middleware.js` |
-| `hero-render.cjs` | nothing in the site — frames, contact sheets and previews of the animated home title in `tools/site/out/hero/` (gitignored), from `hero-scene.html`, `hero.cjs` and the motion in the site's `styles.css` |
+| `hero-render.cjs` | nothing in the site — frames, contact sheets and previews of the animated title of Finance's page in `tools/site/out/hero/` (gitignored), from `hero-scene.html`, `hero.cjs` and the motion in the site's `styles.css` |
 | `hero-perf.cjs` | nothing — measures a deployed home page on a simulated mid-range phone on Slow 4G |
 
 `layout.cjs` is shared: URLs, `<head>`, the header with the language menu, the
@@ -46,7 +55,7 @@ keys as `en.cjs`, and `pages.cjs` refuses to finish otherwise.
 3. Commit the site repo, then run `sitemap.cjs` and commit again (its dates
    come from the site repo's commits).
 
-Never hand-edit `index.html`, `support.html`, `404.html` or anything under
+Never hand-edit `index.html`, `finance.html`, `minimalist.html`, `support.html`, `404.html` or anything under
 `<lang>/` in the site repo — the next run overwrites them. The English
 `privacy.html` and `terms.html` stay hand-written between their header and
 footer.
@@ -54,7 +63,7 @@ footer.
 ## Language redirect
 
 `StackdSite/functions/_middleware.js` (a Cloudflare Pages Function) runs on
-the four English root pages only (`StackdSite/_routes.json`). A visitor
+the English root pages only (`StackdSite/_routes.json`). A visitor
 arriving from another site whose browser prefers French, Italian, Spanish or
 Portuguese is sent (302) to that language's page; a click from inside the site
 is never redirected, which is how picking English in the menu sticks without a
@@ -88,7 +97,7 @@ change so the site's phone shots stay honest.
 
 The seed is dated relative to today, so the balances on screen move between
 captures. **After a re-capture, update the figures in the image descriptions**
-(`home.hero.imgAlt` and the Debt entry of `home.screens.items` in every
+(`finance.hero.imgAlt` and the Debt entry of `finance.screens.items` in every
 `strings/<lang>.cjs`) to what the new shots show, in each language's own
 number format.
 
@@ -96,20 +105,26 @@ The debt simulator is driven through the real form (`#dsim-principal`,
 `#btn-dsim-calculate`) rather than by dispatching state, so the results screen
 matches what a user sees.
 
-## Open Graph image
+Minimalist's screens need no server: the script opens that repo's own files.
+
+```bash
+node tools/site/minimalist-screens.cjs "../Stackd Minimalist"
+```
+
+## Open Graph images
 
 ```bash
 node tools/site/make-og.cjs
 ```
 
 `og.html` is a fixed 1200×630 layout using the site's own fonts, palette and
-`home-dark.webp`. It is rendered at 2x and downsampled so the type stays crisp.
+screenshots; the three headlines are in `make-og.cjs`. It is rendered at 2x and downsampled so the type stays crisp.
 Re-run it after a headline change or a new hero screenshot.
 
 ## Hero title animation
 
-`docs/site-hero-animation-plan.md` is the reference. The home title's motion
-is CSS in the site's `styles.css` (the "Hero title animation" block), on
+`docs/site-hero-animation-plan.md` is the reference. The motion of the
+titles (home, Finance, Minimalist) is CSS in the site's `styles.css` (the "Hero title animation" block), on
 the word spans `hero.cjs` builds from the title string, where `<em>` marks
 the accent phrase. `hero-scene.html` draws the same title on a video-sized
 canvas. `hero-render.cjs` holds every animation paused from the first style
@@ -133,14 +148,14 @@ node tools/site/hero-render.cjs --preview
 ```
 
 The first writes contact sheets of the scene (5 languages × 16:9, 9:16, 1:1),
-`--site` the same for the real home page at nine widths, `--verify` renders
+`--site` the same for Finance's real page at nine widths, `--verify` renders
 every frame twice in fresh browsers and compares their SHA-256 and checks the
 last frame equals the reduced-motion render (mismatches are kept in
 `out/hero/verify/`), and `--preview` encodes a WebM per variant. `--frames`
 writes the PNG sequences and `--serve` serves the scene to watch it play.
 Narrow a run with `--lang=en,es --format=1920x1080 --theme=dark,light`.
 
-After `pages.cjs`, check the real home pages (it refuses a page older than
+After `pages.cjs`, check the real Finance pages (it refuses a page older than
 the strings):
 
 ```bash

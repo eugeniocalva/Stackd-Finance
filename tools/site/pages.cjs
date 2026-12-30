@@ -1,10 +1,10 @@
-// Generates the marketing site's Home, Support and 404 pages in every
-// language (site i18n plan, docs/site-i18n-plan.md).
+// Generates the site's Home (the studio), Finance, Minimalist, Support and
+// 404 pages in every language (site i18n plan, docs/site-i18n-plan.md).
 //
 //   node tools/site/pages.cjs
 //
-// Writes ../Stackd Site/{index,support,404}.html (English, at the root) and
-// ../Stackd Site/<lang>/{index,support,404}.html for fr, it, es, pt.
+// Writes ../Stackd Site/{index,finance,minimalist,support,404}.html (English, at the root) and
+// ../Stackd Site/<lang>/{index,finance,minimalist,support,404}.html for fr, it, es, pt.
 //
 // The copy lives in tools/site/strings/<lang>.cjs; the markup lives here and
 // in layout.cjs, so the five languages cannot drift apart in structure. Edit
@@ -33,17 +33,62 @@ const ICONS = {
   bank: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
   upload: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+  columns: '<rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/>',
+  list: '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="M3 6l1 1 2-2"/><path d="M3 12l1 1 2-2"/><path d="M3 18l1 1 2-2"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/>',
+  note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+  record: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+  people: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M19 15a7 7 0 0 1 3 6"/>',
   phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'
 };
-// One icon per Home feature, in the order of strings home.app.items.
+// One icon per Finance feature, in the order of strings finance.app.items.
 const FEATURE_ICONS = ['wallet', 'repeat', 'target', 'bank', 'upload', 'grid', 'phone', 'bulb'];
-// One screenshot per Home screens figure, in the order of home.screens.items.
+// One screenshot per Finance screens figure, in the order of finance.screens.items.
+const MINIMALIST_ICONS = ['columns', 'list', 'mic', 'note', 'record', 'people', 'upload', 'repeat'];
 const SCREEN_IMGS = ['history-dark', 'insights-dark', 'debt-dark', 'home-light'];
 
 // Apple's official badges (toolbox.marketingtools.apple.com, black, one per
 // language, unaltered), drawn at the Play badge's 44 px height.
 const APP_STORE_W = { en: 132, fr: 139, it: 132, es: 132, pt: 132 };
+
+// The two apps' own icons, drawn beside their names.
+const ICON = {
+  finance: () => `<img class="app-icon" src="${L.ver('/img/icon-512.webp')}" width="64" height="64" alt="">`,
+  minimalist: () => `<img class="app-icon" src="${L.ver('/img/minimalist/icon.svg')}" width="64" height="64" alt="">`
+};
+
+const badges = (lang, id = '') => `<div class="cta"${id && ` id="${id}"`}>
+        <a class="play-badge" href="${L.playUrl(lang)}"><img src="${L.ver(`/img/google-play-${lang}.png`)}" alt="${S[lang].finance.hero.play}" width="148" height="44"></a>
+        <a class="play-badge" href="${L.APP_STORE}"><img src="${L.ver(`/img/app-store-${lang}.svg`)}" alt="${S[lang].finance.hero.ios}" width="${APP_STORE_W[lang]}" height="44"></a>
+      </div>`;
+
+// Where Minimalist can be used today, then where it is going.
+const minimalistCta = (lang) => `<div class="cta">
+        <a class="btn btn-primary" href="${L.MINIMALIST_URLS.web}">${S[lang].minimalist.web}</a>
+      </div>
+      <p class="after-cta">${S[lang].minimalist.soon} ${S[lang].minimalist.english}</p>`;
+
+// A screenshot that follows the visitor's theme. Minimalist's screens are one
+// set for every language (tools/site/minimalist-screens.cjs).
+const themed = ({ dark, light, alt, w = 780, h = 1688, cls = '', eager = false }) => `<picture><source srcset="${light}" media="(prefers-color-scheme: light)"><img${cls && ` class="${cls}"`} src="${dark}" width="${w}" height="${h}" alt="${attr(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}></picture>`;
+const mini = (name) => L.ver(`/img/minimalist/${name}.webp`);
+const agenda = (lang, eager) => themed({ dark: mini('agenda-dark'), light: mini('agenda-light'), alt: S[lang].minimalist.hero.imgAlt, cls: 'navy', eager });
+const desk = (lang) => `<div class="window">${themed({ dark: mini('desk-dark'), light: mini('desk-light'), alt: S[lang].minimalist.deskAlt, w: 2480, h: 1550 })}</div>`;
+
+const contact = (lang) => `<section class="section" id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h3>${S[lang].finance.contact.h}</h3>
+        <p>${S[lang].finance.contact.p}</p>
+      </div>
+      <!--email_off--><a class="mail" href="mailto:${L.CONTACT}">${L.CONTACT}</a><!--/email_off-->
+    </div>
+  </div>
+</section>`;
+
+const principleRows = (list) => list.map(p => `          <div><b>${p.b}</b><span>${p.p}</span></div>`).join('\n');
 
 const page = (lang, body) => `<!DOCTYPE html>
 <html lang="${lang}">
@@ -52,9 +97,207 @@ ${body}
 </html>
 `;
 
-// ── Home ───────────────────────────────────────────────────────────────────
+// ── Home: the studio ───────────────────────────────────────────────────────
 const home = (lang) => {
   const s = S[lang], h = s.home;
+  const points = (list) => `<ul class="points">
+${list.map(p => `          <li>${p}</li>`).join('\n')}
+        </ul>`;
+
+  return page(lang, `${head({ lang, page: '', title: h.title, description: h.description, ld: JSONLD.home() })}
+<body>
+
+${header({ lang, current: 'home', page: '' })}
+
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      ${heroTitle(h.hero.h1)}
+      <p class="lede">${h.hero.lede}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="${href(lang, 'finance')}">${h.hero.finance}</a>
+        <a class="btn btn-ghost" href="${href(lang, 'minimalist')}">${h.hero.minimalist}</a>
+      </div>
+    </div>
+    <div class="phone-col phone-pair">
+      <div class="phone">${themed({ dark: img(lang, 'home-dark'), light: img(lang, 'home-light'), alt: s.finance.hero.imgAlt, eager: true })}</div>
+      <div class="phone">${agenda(lang, true)}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="finance">
+  <div class="wrap band">
+    <div class="phone-col">
+      <div class="phone"><img src="${img(lang, 'history-dark')}" width="780" height="1688" alt="${attr(s.finance.screens.items[0].alt)}" loading="lazy"></div>
+    </div>
+    <div>
+      ${ICON.finance()}
+      <h2>Finance</h2>
+      <p class="lede">${h.finance.lede}</p>
+        ${points(h.finance.points)}
+      ${badges(lang)}
+      <p class="more"><a href="${href(lang, 'finance')}">${h.finance.more}</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="minimalist">
+  <div class="wrap band wide">
+    <div>
+      ${ICON.minimalist()}
+      <h2>Minimalist</h2>
+      <p class="lede">${h.minimalist.lede}</p>
+        ${points(h.minimalist.points)}
+      ${minimalistCta(lang)}
+      <p class="more"><a href="${href(lang, 'minimalist')}">${h.minimalist.more}</a></p>
+    </div>
+    <div class="devices">
+      ${desk(lang)}
+      <div class="phone small"><img class="navy" src="${mini('voice-dark')}" width="780" height="1688" alt="${attr(s.minimalist.screens.items[2].alt)}" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="abilities">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>${h.can.h2}</h2>
+      <p>${h.can.intro}</p>
+    </div>
+    <div class="ledger plain">
+${h.can.items.map(it => `      <div>
+        <h3>${it.h}</h3>
+        <p>${it.p}</p>
+      </div>`).join('\n')}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="studio">
+  <div class="wrap">
+    <div class="studio">
+      <h2>${h.studio.h2}</h2>
+      <div class="body">
+        <p>${h.studio.body}</p>
+        <div class="principles">
+${principleRows(h.studio.principles)}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+${contact(lang)}
+
+</main>
+
+${footer({ lang, trademark: true })}
+
+</body>`);
+};
+
+// ── Minimalist ─────────────────────────────────────────────────────────────
+const minimalist = (lang) => {
+  const s = S[lang], m = s.minimalist;
+  const shots = ['agenda-light', 'board-dark', 'voice-dark'];
+  const urls = { privacy: L.MINIMALIST_URLS.privacy, deletion: L.MINIMALIST_URLS.deletion };
+
+  return page(lang, `${head({ lang, page: 'minimalist', title: m.title, description: m.description, ld: JSONLD.minimalist(lang) })}
+<body>
+
+${header({ lang, current: 'minimalist', page: 'minimalist' })}
+
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="app-name">${ICON.minimalist()} Stack'd Minimalist</p>
+      ${heroTitle(m.hero.h1)}
+      <p class="lede">${m.hero.lede}</p>
+      ${minimalistCta(lang)}
+    </div>
+    <div class="phone-col">
+      <div class="phone">${agenda(lang, true)}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="app">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>${m.app.h2}</h2>
+      <p>${m.app.intro}</p>
+    </div>
+    ${desk(lang)}
+    <div class="ledger after-window">
+${m.app.items.map((it, i) => `      <div>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[MINIMALIST_ICONS[i]]}</svg></div>
+        <div>
+          <h3>${it.h}</h3>
+          <p>${it.p}</p>
+        </div>
+      </div>`).join('\n')}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="screens">
+  <div class="wrap">
+    <h2 class="section-title">${m.screens.h2}</h2>
+    <div class="screens three">
+${m.screens.items.map((it, i) => `      <figure>
+        <div class="phone small"><img class="${shots[i].endsWith('-light') ? 'light' : 'navy'}" src="${mini(shots[i])}" width="780" height="1688" alt="${attr(it.alt)}" loading="lazy"></div>
+        <figcaption><b>${it.title}</b><span>${it.caption}</span></figcaption>
+      </figure>`).join('\n')}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>${m.privacy.h2}</h2>
+      <p>${fill(m.privacy.intro, urls)}</p>
+    </div>
+    <div class="help-grid">
+${m.privacy.items.map(it => `      <div>
+        <h3>${it.h}</h3>
+        <p>${it.p}</p>
+      </div>`).join('\n')}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="questions">
+  <div class="wrap">
+    <div class="studio">
+      <h2>${m.faqH}</h2>
+      <div class="faq">
+${m.faq.map((x, i) => `        <details${i === 0 ? ' open' : ''}>
+          <summary>${x.q}</summary>
+          <p>${fill(x.a, urls)}</p>
+        </details>`).join('\n')}
+      </div>
+    </div>
+  </div>
+</section>
+
+${contact(lang)}
+
+</main>
+
+${footer({ lang })}
+
+</body>`);
+};
+
+// ── Finance ────────────────────────────────────────────────────────────────
+const finance = (lang) => {
+  const s = S[lang], h = s.finance;
   const sectionHead = (x) => `      <div class="section-head">
       <div>
         <p class="eyebrow">${x.eyebrow}</p>
@@ -82,12 +325,11 @@ const home = (lang) => {
           <h3>${r.h}</h3>
           <p>${r.p}</p>
         </div>`).join('\n');
-  const principles = h.studio.principles.map(p => `          <div><b>${p.b}</b><span>${p.p}</span></div>`).join('\n');
 
-  return page(lang, `${head({ lang, page: '', title: h.title, description: h.description, ld: JSONLD.home(lang) })}
+  return page(lang, `${head({ lang, page: 'finance', title: h.title, description: h.description, ld: JSONLD.finance(lang) })}
 <body>
 
-${header({ lang, current: 'home', page: '' })}
+${header({ lang, current: 'finance', page: 'finance' })}
 
 <main>
 
@@ -97,10 +339,7 @@ ${header({ lang, current: 'home', page: '' })}
       <p class="eyebrow">${h.hero.eyebrow}</p>
       ${heroTitle(h.hero.h1)}
       <p class="lede">${h.hero.lede}</p>
-      <div class="cta" id="get">
-        <a class="play-badge" href="${L.playUrl(lang)}"><img src="${L.ver(`/img/google-play-${lang}.png`)}" alt="${h.hero.play}" width="148" height="44"></a>
-        <a class="play-badge" href="${L.APP_STORE}"><img src="${L.ver(`/img/app-store-${lang}.svg`)}" alt="${h.hero.ios}" width="${APP_STORE_W[lang]}" height="44"></a>
-      </div>
+      ${badges(lang, 'get')}
       <div class="facts">
 ${h.hero.facts.map(f => `        <span>${f}</span>`).join('\n')}
       </div>
@@ -154,34 +393,21 @@ ${rights}
   </div>
 </section>
 
-<section class="section" id="studio">
+<section class="section" id="how">
   <div class="wrap">
     <div class="studio">
-      <div>
-        <p class="eyebrow">${h.studio.eyebrow}</p>
-        <h2 style="font-size: clamp(28px, 3.6vw, 42px); margin-top: 12px;">Stack'd Development Studio</h2>
-      </div>
+      <h2>${h.how.h2}</h2>
       <div class="body">
-${h.studio.body.map(p => `        <p>${p}</p>`).join('\n')}
+        <p>${h.how.body}</p>
         <div class="principles">
-${principles}
+${principleRows(h.how.principles)}
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="contact">
-  <div class="wrap">
-    <div class="contact">
-      <div>
-        <h3>${h.contact.h}</h3>
-        <p>${h.contact.p}</p>
-      </div>
-      <!--email_off--><a class="mail" href="mailto:${L.CONTACT}">${L.CONTACT}</a><!--/email_off-->
-    </div>
-  </div>
-</section>
+${contact(lang)}
 
 </main>
 
@@ -209,6 +435,7 @@ ${header({ lang, current: 'support', page: 'support' })}
       <p class="eyebrow">${p.eyebrow}</p>
       <h1>${p.h1}</h1>
       <p class="lede">${fill(p.lede)}</p>
+      <p class="meta">${fill(p.other, { minimalist: `${href(lang, 'minimalist')}#questions` })}</p>
     </div>
 
     <!-- Service status: the text is support.status in tools/site/strings/*.cjs.
@@ -302,8 +529,10 @@ LANGS.filter(l => l !== 'en' && S[l]).forEach(l => compare(S.en, S[l], l, ''));
 // The animated title must come from one font file, or a second one could
 // arrive while it animates.
 for (const lang of LANGS.filter(l => S[l])) {
-  const out = outsideHeroFont(S[lang].home.hero.h1);
-  if (out.length) problems.push(`${lang}: home.hero.h1 has ${out.map(c => `U+${c.codePointAt(0).toString(16).toUpperCase()}`).join(', ')} outside ${HERO_FONT}.woff2`);
+  for (const p of ['home', 'finance', 'minimalist']) {
+    const out = outsideHeroFont(S[lang][p].hero.h1);
+    if (out.length) problems.push(`${lang}: ${p}.hero.h1 has ${out.map(c => `U+${c.codePointAt(0).toString(16).toUpperCase()}`).join(', ')} outside ${HERO_FONT}.woff2`);
+  }
 }
 
 // ── Write ──────────────────────────────────────────────────────────────────
@@ -311,6 +540,8 @@ const written = [];
 for (const lang of LANGS.filter(l => S[l])) {
   const dir = lang === 'en' ? '' : `${lang}/`;
   written.push(write(`${dir}index.html`, home(lang)));
+  written.push(write(`${dir}finance.html`, finance(lang)));
+  written.push(write(`${dir}minimalist.html`, minimalist(lang)));
   written.push(write(`${dir}support.html`, support(lang)));
   written.push(write(`${dir}404.html`, notFound(lang)));
 }
@@ -326,11 +557,11 @@ const exists = (url) => {
 };
 for (const rel of written) {
   const html = fs.readFileSync(path.join(L.SITE, rel), 'utf8');
-  for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+  for (const m of html.matchAll(/\s(?:href|src|srcset)="([^"]+)"/g)) {
     if (!exists(m[1])) problems.push(`${rel}: broken link ${m[1]}`);
   }
   // Structured data: parses, and carries what Google's rich results need.
-  const kind = rel.endsWith('index.html') ? 'home' : rel.endsWith('support.html') ? 'support' : null;
+  const kind = { 'index.html': 'home', 'finance.html': 'finance', 'minimalist.html': 'minimalist', 'support.html': 'support' }[path.basename(rel)];
   if (kind) problems.push(...JSONLD.check(rel, html, kind));
 }
 

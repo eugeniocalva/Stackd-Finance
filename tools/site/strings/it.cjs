@@ -6,35 +6,137 @@ module.exports = {
   ogLocale: 'it_IT',
   menu: { label: 'Lingua' },
   brandLabel: "Stack'd Development Studio, home",
-  nav: { label: 'Sito', app: "L'app", privacy: 'Privacy', studio: 'Lo studio', support: 'Assistenza', get: "Scarica l'app" },
+  nav: { label: "Sito", studio: "Lo studio", support: "Assistenza", get: "Scarica l'app" },
   footer: {
+    about: "Panoramica", questions: "Domande", home: "Home",
     label: 'Note legali', privacy: 'Informativa sulla privacy', terms: 'Termini di utilizzo', support: 'Assistenza', contact: 'Contatti',
-    trademark: "Google Play e il logo Google Play sono marchi di Google LLC. App Store e il logo Apple sono marchi di Apple Inc. Stack'd non è affiliato, approvato o certificato da alcuna banca o istituto finanziario."
+    trademark: "Google Play e il logo Google Play sono marchi di Google LLC. App Store e il logo Apple sono marchi di Apple Inc. Stack'd Finance non è affiliato, approvato o certificato da alcuna banca o istituto finanziario."
   },
-  ogAlt: "Stack'd su un telefono, con il saldo totale e le schede dei conti, accanto al titolo (in inglese): i tuoi soldi, tracciati senza mai lasciare il telefono.",
+  ogAlt: "Stack'd Finance su un telefono, con il saldo totale e le schede dei conti, accanto al titolo (in inglese): i tuoi soldi, tracciati senza mai lasciare il telefono.",
 
+  // La home dello studio: le due app, che cosa sanno fare, come lavoriamo.
   home: {
     title: "Stack'd Development Studio",
-    description: "Stack'd Development Studio crea Stack'd, un'app per le finanze personali che mette la privacy al primo posto. Niente account e niente tracciamento: ogni conto, movimento e budget resta sul tuo dispositivo, e lo lascia solo quando lo esporti o ne fai tu un backup.",
+    description: "Stack'd Development Studio crea due app per le cose che vuoi tenere sotto controllo: Stack'd Finance, per i tuoi soldi, e Stack'd Minimalist, per attività, note e riunioni. Niente pubblicità e niente tracciamento.",
     hero: {
-      eyebrow: "Stack'd · finanze personali",
+      h1: 'Due app per le cose da <em>tenere sotto controllo</em>.',
+      lede: "Finance, per i tuoi soldi. Minimalist, per attività, note e riunioni. Le fa entrambe Stack'd Development Studio, uno studio software indipendente.",
+      finance: 'Scopri Finance',
+      minimalist: 'Scopri Minimalist'
+    },
+    finance: {
+      lede: 'I tuoi soldi, tracciati sul tuo telefono.',
+      points: ['Conti, budget, movimenti ricorrenti e un simulatore di prestiti', 'Legge gli estratti conto in CSV, camt.053 o MT940', 'Widget per la schermata Home, cinque lingue, nessun account'],
+      more: 'Tutto su Finance'
+    },
+    minimalist: {
+      lede: 'Bacheche, attività, note e riunioni in un unico posto tranquillo.',
+      points: ['Aggiungi, modifichi o completi un’attività dicendolo o scrivendolo', 'Tutte le attività aperte di ogni bacheca, giorno per giorno', 'Bacheche da condividere, uguali su ogni dispositivo'],
+      more: 'Tutto su Minimalist'
+    },
+    can: {
+      h2: 'Che cosa sa fare lo studio',
+      intro: 'Due app molto diverse, costruite sulle stesse poche capacità.',
+      items: [
+        { h: 'Sugli schermi che usi già', p: 'Finance funziona su iPhone e Android. Minimalist funziona sul web, con iPhone e Windows in arrivo.' },
+        { h: 'Funziona senza connessione', p: 'Entrambe le app si aprono e salvano offline. Nulla aspetta un server prima di lasciarti scrivere.' },
+        { h: 'Sincronizzazione e condivisione, solo se le vuoi', p: 'Minimalist ha un account facoltativo che tiene uguali i tuoi dispositivi e ti fa condividere una bacheca. Finance non ha proprio account.' },
+        { h: 'Dillo, o scrivilo', p: '“Add call the dentist to Personal for Friday at 3 pm.” Minimalist interpreta la frase, in inglese, sul dispositivo e ti mostra una scheda prima di salvare.' },
+        { h: 'Formati di file veri', p: 'Da Minimalist escono CSV, Excel, Word e PDF. In Finance il CSV entra ed esce, insieme agli standard bancari camt.053 e MT940.' },
+        { h: 'Un blocco che resta con te', p: 'Finance può chiedere al telefono di confermare che sei tu prima di aprirsi, e lo faranno anche le app di Minimalist per iPhone e Windows. Il tuo volto e la tua impronta non lasciano mai il dispositivo.' }
+      ]
+    },
+    studio: {
+      h2: 'Come lavoriamo',
+      body: "Stack'd Development Studio è uno studio software indipendente. Costruiamo ogni app come vorremmo fossero costruiti i nostri strumenti.",
+      principles: [
+        { b: 'Niente pubblicità, niente tracciamento', p: 'Nessuna delle due app mostra annunci o misura quello che fai.' },
+        { b: 'I tuoi dati possono uscire', p: 'Entrambe le app esportano quello che ci metti in file che altri programmi aprono.' },
+        { b: 'Lavoro finito', p: 'Chiaro e scuro, i bordi dello schermo, il punto in cui eri arrivato scorrendo: i dettagli piccoli ricevono la stessa cura delle funzioni grandi.' }
+      ]
+    }
+  },
+
+  // La pagina di Stack'd Minimalist. L'app è in inglese: i nomi delle schermate restano in inglese.
+  minimalist: {
+    title: "Stack'd Minimalist: attività, note e riunioni",
+    description: "Stack'd Minimalist tiene bacheche, attività, note e riunioni in un unico posto tranquillo. Funziona offline e senza account; quello facoltativo tiene uguali i tuoi dispositivi.",
+    ogAlt: "Stack'd Minimalist: l'elenco delle attività aperte su un telefono, accanto a una bacheca su un computer.",
+    hero: {
+      h1: 'Tutto quello che hai da fare, <em>in un posto tranquillo</em>.',
+      lede: "Stack'd Minimalist tiene insieme bacheche, attività, note e riunioni. Si apre su quello che è ancora da fare, giorno per giorno, e funziona senza connessione e senza account.",
+      imgAlt: 'La schermata All open tasks: le attività aperte di ogni bacheca, raggruppate sotto oggi, domani e i giorni successivi.'
+    },
+    web: "Apri l'app web",
+    soon: "Presto sull'App Store e sul Microsoft Store.",
+    english: "Per ora l'app è in inglese.",
+    deskAlt: 'Una bacheca chiamata Work su un computer, con le schede in tre colonne: Backlog, In progress e Done.',
+    app: {
+      h2: 'Piccola in superficie.',
+      intro: 'Quattro cose, attività, note, riunioni e bacheche, e un solo pulsante che le aggiunge tutte.',
+      items: [
+        { h: 'Bacheche', p: 'Guarda una bacheca come elenco o come colonne a cui dai tu il nome. Ogni scheda può avere scadenza, priorità, etichette, sottoattività e una descrizione con elenchi.' },
+        { h: 'Tutte le attività aperte', p: 'Ogni attività non ancora completata, da ogni bacheca, sotto il giorno in cui scade. Quelle in ritardo vengono prima.' },
+        { h: 'Dillo, o scrivilo', p: '“Move buy milk to Shopping and make it high priority.” L’app mostra che cosa ha capito, in inglese, e nulla cambia finché non confermi.' },
+        { h: 'Note', p: 'Note semplici con grassetto, elenchi puntati e numerati, ordinate in cartelle.' },
+        { h: 'Riunioni', p: 'Registra una riunione o porta una trascrizione che hai già, e tienila accanto alle attività che ne sono uscite.' },
+        { h: 'Bacheche condivise', p: 'Invita fino a nove persone in una bacheca via email. Tutti modificano le schede, e decidi tu chi resta.' },
+        { h: 'Importazione ed esportazione', p: 'Porta dentro le attività da CSV, Excel, JSON o XML e controllale prima che vengano aggiunte. Esporta negli stessi formati, in PDF o in Word.' },
+        { h: 'Ripetizioni e promemoria', p: 'Ogni giorno, settimana, mese o anno: completi un’attività e la successiva è pronta. I promemoria arrivano dal tuo dispositivo; sul web, mentre l’app è aperta.' }
+      ]
+    },
+    screens: {
+      h2: 'Tre schermate che imparerai a memoria.',
+      items: [
+        { alt: 'La schermata All open tasks nel tema chiaro.', title: 'Che cosa è aperto', caption: 'Tutte le bacheche in un elenco, per giorno.' },
+        { alt: 'Una bacheca chiamata Work come elenco, con scadenze, priorità ed etichette sulle attività.', title: 'Una bacheca', caption: 'Come elenco o come colonne.' },
+        { alt: 'Una scheda con l’attività Call the dentist, la bacheca, la colonna, la priorità e la scadenza, sopra la frase da cui è nata.', title: 'Dillo o scrivilo', caption: 'Controlla la scheda, poi aggiungila.' }
+      ]
+    },
+    privacy: {
+      h2: 'Dove restano le tue cose.',
+      intro: 'La versione breve. Quella completa è l’<a href="{privacy}">informativa sulla privacy</a> (in inglese).',
+      items: [
+        { h: 'Senza account', p: 'Tutto resta sul dispositivo che usi. Il nostro server non ne conserva nulla.' },
+        { h: 'Con un account', p: 'Bacheche, attività, note e riunioni sono conservate anche sul nostro server, nell’Unione europea, così i tuoi dispositivi restano uguali. Le registrazioni mai.' },
+        { h: 'In ogni caso', p: 'Niente pubblicità, niente analisi, niente tracciamento. Puoi esportare tutto, ed eliminando l’account elimini ciò che il server conserva.' }
+      ]
+    },
+    faqH: 'Domande',
+    faq: [
+      { q: 'Quanto costa?', a: 'Bacheche, attività, note, promemoria, sincronizzazione e bacheche condivise sono gratuite.' },
+      { q: 'Mi serve un account?', a: 'No. Senza account l’app tiene tutto sul tuo dispositivo. L’account serve per usarla su più dispositivi o per condividere una bacheca. Accedi con un codice che ti mandiamo via email, quindi non c’è una password. Gli account sono riservati a chi ha almeno 18 anni.' },
+      { q: 'Funziona offline?', a: 'Sì. Puoi leggere, aggiungere e modificare tutto senza connessione. Con un account, le modifiche arrivano sugli altri dispositivi quando torni online.' },
+      { q: 'Su quali dispositivi funziona?', a: 'In qualsiasi browser recente, su computer o telefono. L’app per iPhone e quella per Windows arriveranno sull’App Store e sul Microsoft Store.' },
+      { q: 'Come porto le mie attività da un’altra app?', a: 'Esportale da lì in CSV, Excel, JSON o XML, poi usa Import nell’app. Abbini le colonne e vedi ogni attività prima che venga aggiunta.' },
+      { q: 'Come elimino il mio account?', a: 'Nell’app, in Settings › Account. Se non riesci ad aprire l’app, segui <a href="{deletion}">questi passaggi</a> (in inglese).' },
+      { q: 'Come ricevo aiuto?', a: 'Scrivi a {email} e ti risponderà una persona.' }
+    ]
+  },
+
+  // Stack'd Finance's page (the site's home until 1.5.0).
+  finance: {
+    title: "Stack'd Finance: i tuoi soldi, tracciati sul tuo telefono",
+    description: "Stack'd Finance è un'app per le finanze personali che mette la privacy al primo posto. Niente account e niente tracciamento: ogni conto, movimento e budget resta sul tuo dispositivo, e lo lascia solo quando lo esporti o ne fai tu un backup.",
+    hero: {
+      eyebrow: "Stack'd Finance · finanze personali",
       h1: 'I tuoi soldi, tracciati <em>sul tuo telefono</em>.',
-      lede: "Stack'd tiene ogni conto, ogni movimento e ogni budget sul tuo dispositivo. Non c'è un account da creare né un cloud con cui sincronizzarsi. Niente di ciò che registri va online: i tuoi dati lasciano il telefono solo quando li esporti o ne fai tu un backup.",
+      lede: "Stack'd Finance tiene ogni conto, ogni movimento e ogni budget sul tuo dispositivo. Non c'è un account da creare né un cloud con cui sincronizzarsi. Niente di ciò che registri va online: i tuoi dati lasciano il telefono solo quando li esporti o ne fai tu un backup.",
       play: 'Disponibile su Google Play',
       ios: "Scarica su App Store",
       facts: ['<b>0</b> account o tracker', '<b>5</b> lingue', '<b>CSV</b> in entrata e in uscita, sempre', '<b>In tutto il mondo</b> su entrambi gli store'],
-      imgAlt: "Dashboard di Stack'd: saldo totale di €28.110,91, grafico del saldo, schede dei conti Banca principale e Revolut, e gli ultimi movimenti."
+      imgAlt: "Dashboard di Stack'd Finance: saldo totale di €28.110,91, grafico del saldo, schede dei conti Banca principale e Revolut, e gli ultimi movimenti."
     },
     app: {
       eyebrow: "Cosa c'è dentro",
       h2: 'Costruita a partire dal registro.',
-      intro: "In Stack'd un saldo non è mai un numero scritto a mano. È la somma dei movimenti che lo compongono, ricalcolata ogni volta, così quello che vedi corrisponde sempre a quello che hai registrato.",
+      intro: "In Stack'd Finance un saldo non è mai un numero scritto a mano. È la somma dei movimenti che lo compongono, ricalcolata ogni volta, così quello che vedi corrisponde sempre a quello che hai registrato.",
       items: [
         { h: 'Conti e movimenti', p: "Banca, carta, contanti, risparmi, carta di credito, investimenti: due conti con il piano gratuito, tutti quelli che hai nella vita reale con Stack'd Pro, ognuno nella sua valuta. Registra una spesa, un'entrata o un trasferimento tra due conti in pochi tocchi, con una nota e dei tag." },
         { h: 'Movimenti ricorrenti', p: "Affitto, stipendio, abbonamenti: imposta la cadenza una volta e l'intera serie viene scritta in anticipo. Modifica una sola occorrenza, questa e le successive, o tutta la serie." },
         { h: 'Obiettivi', p: "Un budget mensile per categoria. La scheda Obiettivi mostra quanto è già speso, quanto è ancora impegnato dai movimenti ricorrenti e come finirà il mese, non solo com'è oggi." },
         { h: 'Simulatore di prestiti', p: "Inserisci importo, tasso e durata e leggi il piano di ammortamento completo: ogni rata, la sua quota di interessi e il capitale residuo. Collega un prestito al suo pagamento ricorrente e l'avanzamento si aggiorna da solo." },
-        { h: 'Importazione degli estratti conto', p: "Carica un estratto conto in <code>CSV</code>, <code>camt.053</code> o <code>MT940</code>. Stack'd abbina le colonne, salta quello che hai già registrato, accoppia i trasferimenti tra i tuoi conti e mostra un riepilogo prima di salvare qualcosa. Il file non viene mai conservato." },
+        { h: 'Importazione degli estratti conto', p: "Carica un estratto conto in <code>CSV</code>, <code>camt.053</code> o <code>MT940</code>. Stack'd Finance abbina le colonne, salta quello che hai già registrato, accoppia i trasferimenti tra i tuoi conti e mostra un riepilogo prima di salvare qualcosa. Il file non viene mai conservato." },
         { h: "La dashboard come vuoi tu", p: "Componi la dashboard con nove tipi di widget: ultimi movimenti, saldi dei conti, entrate e spese, categorie principali, budget, tasso di risparmio, 50/30/20 e altro. Trascina il dito su un grafico per leggere ogni giorno o mese, e scuoti il telefono per nascondere tutti gli importi." },
         { h: "Widget sul telefono", p: "Saldi, entrate e uscite, categorie, budget, pagamenti in arrivo e andamento del saldo, direttamente nella schermata Home di iPhone o Android, con un'aggiunta rapida per una spesa, un'entrata o un trasferimento. Quando i saldi sono nascosti, lo sono anche nei widget." },
         { h: "Approfondimenti smart", p: "Una scheda di note brevi ricavate dai tuoi movimenti: un budget in anticipo sul mese, una categoria cresciuta, un pagamento in scadenza questa settimana. Ognuna apre la schermata di cui parla, e tutto è calcolato sul telefono." }
@@ -79,12 +181,9 @@ module.exports = {
         { eyebrow: 'Cancellazione', h: 'Un ripristino, e non c’è più', p: "Elimina un singolo elemento o cancella tutto dalle impostazioni. Dato che non esiste una copia altrove, nessuno, noi compresi, può recuperarlo. Tieni al sicuro i tuoi backup CSV." }
       ]
     },
-    studio: {
-      eyebrow: 'Lo studio',
-      body: [
-        "Stack'd Development Studio è uno studio software indipendente. Facciamo Stack'd e lo costruiamo come vorremmo fossero costruiti i nostri strumenti: calcolato sul dispositivo, esportato in formati che si aprono ovunque e rifinito fino alla tipografia.",
-        "La maggior parte delle app di finanza chiede le credenziali della banca il primo giorno e si ripaga con i tuoi dati. Per noi un'app per tenere i conti dovrebbe essere un taccuino privato con un'ottima aritmetica, ed è questo che facciamo."
-      ],
+    how: {
+      h2: "Com'è fatta",
+      body: "La maggior parte delle app di finanza chiede le credenziali della banca il primo giorno e si ripaga con i tuoi dati. Per noi un'app per tenere i conti dovrebbe essere un taccuino privato con un'ottima aritmetica, ed è questo che facciamo.",
       principles: [
         { b: 'Prima il locale', p: "Ogni funzione, compresi l'importazione degli estratti conto e i piani di ammortamento, gira sul telefono, offline." },
         { b: 'Numeri onesti', p: 'I saldi sono calcolati dai movimenti, mai memorizzati. I calcoli dei prestiti usano centesimi interi, così un piano di ammortamento torna al centesimo.' },
@@ -96,17 +195,18 @@ module.exports = {
   },
 
   support: {
-    title: "Assistenza · Stack'd",
-    description: "Aiuto per Stack'd: primi passi, backup, importazione degli estratti conto, acquisti, e come contattare lo studio.",
-    eyebrow: "Stack'd · Assistenza",
+    other: "Cerchi aiuto per Minimalist? Le risposte sono nella <a href=\"{minimalist}\">sua pagina</a>.",
+    title: "Assistenza · Stack'd Finance",
+    description: "Aiuto per Stack'd Finance: primi passi, backup, importazione degli estratti conto, acquisti, e come contattare lo studio.",
+    eyebrow: "Stack'd Finance · Assistenza",
     h1: 'Come possiamo aiutarti?',
     lede: "L'app ha il suo Manuale utente e le sue FAQ: tocca il pulsante +, poi Altro e impostazioni. Qui sotto trovi le risposte alle domande più comuni. Per tutto il resto, scrivi a {email} e ti risponderà una persona.",
     status: {
       h: 'Stato del servizio',
-      p: "Tutto funziona normalmente. Stack'd funziona offline e non dipende da nessun nostro server, quindi continua a funzionare qualunque cosa succeda qui. Se qualcosa non va, lo scriviamo su questa riga."
+      p: "Tutto funziona normalmente. Stack'd Finance funziona offline e non dipende da nessun nostro server, quindi continua a funzionare qualunque cosa succeda qui. Se qualcosa non va, lo scriviamo su questa riga."
     },
     tips: [
-      { h: "Fai un backup prima di cambiare telefono", p: "Stack'd non tiene copie dei tuoi dati da nessuna parte se non sul tuo dispositivo. Prima di disinstallare l'app o passare a un nuovo telefono, apri Altro e impostazioni → <b>Backup</b>, tocca <b>Esegui backup ora</b> e ripristina quel file sul nuovo dispositivo. Su iPhone, un backup su iCloud Drive ti aspetta già lì." },
+      { h: "Fai un backup prima di cambiare telefono", p: "Stack'd Finance non tiene copie dei tuoi dati da nessuna parte se non sul tuo dispositivo. Prima di disinstallare l'app o passare a un nuovo telefono, apri Altro e impostazioni → <b>Backup</b>, tocca <b>Esegui backup ora</b> e ripristina quel file sul nuovo dispositivo. Su iPhone, un backup su iCloud Drive ti aspetta già lì." },
       { h: "Non possiamo recuperare dati persi", p: "Non c'è un account né una copia dei tuoi dati su un server, quindi non possiamo ripristinare nulla. Se hai un file di backup o un'esportazione CSV, ripristinalo in Altro e impostazioni → <b>Backup</b>: tornano anche conti e categorie." },
       { h: 'Segnalare un bug', p: "Mandaci la versione dell'app (indicata in Altro e impostazioni), il modello del telefono e cosa ti aspettavi che succedesse. Non inviare mai un vero estratto conto; descrivine piuttosto il formato." }
     ],
@@ -115,18 +215,18 @@ module.exports = {
       { q: 'Come creo un conto?', a: "Tocca il pulsante + nella barra in basso e scegli <b>Aggiungi conto</b>, oppure usa il riquadro Aggiungi wallet alla fine della fila dei conti nella dashboard. Dagli un nome, un'icona e un saldo iniziale. Da quel momento il saldo è sempre calcolato dai tuoi movimenti, quindi resta sincronizzato automaticamente." },
       { q: 'Come aggiungo un nuovo movimento?', a: 'Tocca il pulsante + e scegli <b>Aggiungi movimento</b>. Seleziona Spesa, Entrata o Trasferimento, poi inserisci importo, data, conto e categoria. Puoi anche aggiungere una nota e dei tag, o attivare la ricorrenza (giornaliera, settimanale, mensile…).' },
       { q: 'Come modifico o elimino un movimento?', a: "Apri la <b>Cronologia</b> (l'icona a elenco nella barra in basso) e tocca un movimento per aprirlo nell'editor. Cambia quello che serve e salva, oppure usa Elimina. Se il movimento fa parte di una serie ricorrente, ti verrà chiesto se la modifica vale solo per questo, per questo e i successivi, o per l'intera serie." },
-      { q: "Come importo un estratto conto?", a: "Vai in Altro e impostazioni → <b>Importazione e esportazione</b> e scegli Importa. Stack'd legge gli estratti conto in CSV, camt.053 (ISO 20022) o MT940, i file QIF e le esportazioni di MoneyStats. Verifica apre un riepilogo di cosa verrà aggiunto, cosa è già registrato e quali righe sono trasferimenti tra i tuoi conti; nulla viene salvato finché non tocchi Importa." },
+      { q: "Come importo un estratto conto?", a: "Vai in Altro e impostazioni → <b>Importazione e esportazione</b> e scegli Importa. Stack'd Finance legge gli estratti conto in CSV, camt.053 (ISO 20022) o MT940, i file QIF e le esportazioni di MoneyStats. Verifica apre un riepilogo di cosa verrà aggiunto, cosa è già registrato e quali righe sono trasferimenti tra i tuoi conti; nulla viene salvato finché non tocchi Importa." },
       { q: "Come configuro i widget nella dashboard?", a: "Nella dashboard, nella sezione <b>Widget</b>, tocca <b>Aggiungi</b> per sceglierne uno dalla galleria, vederne l'anteprima con i tuoi dati e scegliere la dimensione. Tocca <b>Modifica</b>, o tieni premuto un widget, per riordinarli: trascinalo in un altro punto, cambiane dimensione e opzioni, o rimuovilo." },
-      { q: "Come aggiungo i widget di Stack'd al telefono?", a: "Aggiorna Stack'd e aprilo una volta, poi aggiungi un widget come prevede il tuo telefono. Su iPhone, tieni premuto uno spazio vuoto della schermata Home, tocca <b>Modifica</b> → <b>Aggiungi widget</b> (o <b>+</b>) e cerca Stack'd; anche la schermata di blocco ha il suo +. Su Android, tieni premuta la schermata Home, tocca <b>Widget</b> e scegli Stack'd. Quando i saldi sono nascosti nell'app, i widget nascondono gli importi." },
+      { q: "Come aggiungo i widget di Stack'd Finance al telefono?", a: "Aggiorna Stack'd Finance e aprilo una volta, poi aggiungi un widget come prevede il tuo telefono. Su iPhone, tieni premuto uno spazio vuoto della schermata Home, tocca <b>Modifica</b> → <b>Aggiungi widget</b> (o <b>+</b>) e cerca Finance (Stack'd prima della versione 1.5); anche la schermata di blocco ha il suo +. Su Android, tieni premuta la schermata Home, tocca <b>Widget</b> e scegli Finance. Quando i saldi sono nascosti nell'app, i widget nascondono gli importi." },
       { q: 'Come creo un prestito?', a: "Tocca il pulsante + e scegli <b>Debiti</b>. Seleziona un tipo di prestito per aprire il simulatore, inserisci importo, tasso e durata, e consulta il piano di ammortamento completo. Puoi tenerlo come simulazione o monitorarlo come prestito attivo. Il monitoraggio lo collega a una spesa ricorrente, così l'avanzamento si aggiorna automaticamente man mano che registri le rate." },
-      { q: 'Come gestisco le categorie?', a: "Vai su <b>Altro → Categorie</b> per vedere tutte le tue categorie, oppure tocca una categoria per vederne l'attività o modificarne nome, icona e colore. Stack'd include un set predefinito, che è quello del piano gratuito. Creare categorie tue fa parte di Stack'd Pro; una volta sbloccato Pro, lo fai dal pulsante +, poi <b>Aggiungi categoria</b>." },
+      { q: 'Come gestisco le categorie?', a: "Vai su <b>Altro → Categorie</b> per vedere tutte le tue categorie, oppure tocca una categoria per vederne l'attività o modificarne nome, icona e colore. Stack'd Finance include un set predefinito, che è quello del piano gratuito. Creare categorie tue fa parte di Stack'd Pro; una volta sbloccato Pro, lo fai dal pulsante +, poi <b>Aggiungi categoria</b>." },
       { q: "Come uso i tag?", a: "I tag sono etichette libere che scrivi nel campo <b>Tag</b> quando crei o modifichi un movimento; il selettore suggerisce quelli che usi già. In <b>Altro → Tag</b> puoi aggiungere un tag, rinominarne uno, unirne due dando all'uno il nome dell'altro, e collegare i tag alle categorie. Filtra la Cronologia per tag per vedere tutto ciò che ha quell'etichetta." },
       { q: 'Posso cambiare lingua o valuta?', a: "Sì, entrambe sono in Altro e impostazioni. L'interfaccia è disponibile in inglese, francese, italiano, spagnolo e portoghese e cambia all'istante. Ogni conto può avere la sua valuta; i conti in una valuta diversa da quella principale vengono mostrati a parte, senza conversione." },
       { q: 'Come elimino tutti i miei dati?', a: "In Altro e impostazioni, nella Zona pericolosa, c'è il Ripristino totale, che cancella per sempre ogni conto, budget e movimento. Disinstallare l'app ha lo stesso effetto. Questo copre tutto ciò che registri, perché è salvato solo sul tuo dispositivo. Per tutto ciò che riguarda queste tracce e che l'app non può fare da sola, scrivi a {email}." }
     ],
     buyH: 'Acquisti',
     buy: [
-      { q: "Cosa è gratis e cosa è a pagamento?", a: "Stack'd è gratis, con un acquisto facoltativo. Il piano gratuito ti dà fino a due conti e le categorie incluse nell'app; tutto il resto, dai movimenti ricorrenti al simulatore di prestiti, all'importazione degli estratti conto, ai widget e all'esportazione CSV, è incluso. <b>Stack'd Pro</b> è un acquisto una tantum che toglie entrambi i limiti. Il prezzo è mostrato nell'app prima dell'acquisto, nella tua valuta." },
+      { q: "Cosa è gratis e cosa è a pagamento?", a: "Stack'd Finance è gratis, con un acquisto facoltativo. Il piano gratuito ti dà fino a due conti e le categorie incluse nell'app; tutto il resto, dai movimenti ricorrenti al simulatore di prestiti, all'importazione degli estratti conto, ai widget e all'esportazione CSV, è incluso. <b>Stack'd Pro</b> è un acquisto una tantum che toglie entrambi i limiti. Il prezzo è mostrato nell'app prima dell'acquisto, nella tua valuta." },
       { q: "Cosa sblocca Stack'd Pro?", a: "Tutti i conti che ti servono e categorie tutte tue. Viene addebitato una sola volta da Google Play o dall'App Store tramite il tuo account dello store; non è un abbonamento e non si rinnova mai. Con il piano gratuito niente di ciò che hai già registrato viene mai nascosto o eliminato, è limitata solo la creazione di nuovi elementi, quindi sbloccare Pro più avanti non cambia nulla dei tuoi dati." },
       { q: "Ho acquistato Stack'd Pro. Come lo ritrovo su un nuovo telefono?", a: "Apri <b>Altro e impostazioni → Acquisti in-app</b> e tocca <b>Ripristina l'acquisto</b>. Qualsiasi dispositivo collegato allo stesso account Google o Apple che l'ha acquistato riottiene lo sblocco, senza altri costi. I tuoi dati non viaggiano con l'acquisto: spostali con un'esportazione e un'importazione CSV, come descritto sopra." },
       { q: 'Posso avere un rimborso?', a: "I rimborsi sono gestiti dallo store che ha ricevuto il pagamento, secondo le sue regole: Google Play o l'App Store. Non possiamo emetterli noi, perché il denaro non passa mai da noi. Se qualcosa non va nell'app, scrivici comunque e proveremo a sistemarlo." }
@@ -144,8 +244,8 @@ module.exports = {
   legal: {
     termsTitle: 'Termini di utilizzo', privacyTitle: 'Informativa sulla privacy',
     seeTerms: 'Vedi anche i Termini di utilizzo', seePrivacy: "Vedi anche l'Informativa sulla privacy",
-    metaTerms: "I termini con cui ti viene concesso Stack'd, il gestore di finanze personali che mette la privacy al primo posto.",
-    metaPrivacy: "Stack'd tiene i tuoi soldi sul telefono. L'unica eccezione è Bank Connect, una funzione facoltativa che attivi tu; questa informativa spiega esattamente cosa viene inviato e cosa viene conservato.",
+    metaTerms: "I termini con cui ti viene concesso Stack'd Finance, il gestore di finanze personali che mette la privacy al primo posto.",
+    metaPrivacy: "Stack'd Finance tiene i tuoi soldi sul telefono. L'unica eccezione è Bank Connect, una funzione facoltativa che attivi tu; questa informativa spiega esattamente cosa viene inviato e cosa viene conservato.",
     website: {
       h: 'Questo sito web',
       d: "Questo sito è un insieme di pagine statiche. Non imposta cookie, non esegue analisi e non incorpora script di terze parti. Quando arrivi da un altro sito, legge la lingua richiesta dal tuo browser per aprire la pagina in quella lingua; non ne conserva nulla. Il nostro fornitore di hosting può conservare log del server standard e di breve durata (indirizzo IP, pagina richiesta), come qualsiasi host."

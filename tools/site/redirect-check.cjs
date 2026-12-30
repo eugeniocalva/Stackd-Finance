@@ -55,6 +55,8 @@ const SRC = path.join(SITE, 'functions', '_middleware.js');
   const IT = { 'Accept-Language': 'it-IT,it;q=0.9,en;q=0.8' };
   const cases = [
     ['Italian browser, home', req('/', IT), `${O}/it/`],
+    ['Italian browser, Finance', req('/finance', IT), `${O}/it/finance`],
+    ['Italian browser, Minimalist', req('/minimalist', IT), `${O}/it/minimalist`],
     ['Italian browser, support', req('/support', IT), `${O}/it/support`],
     ['Italian browser, privacy', req('/privacy', IT), `${O}/it/privacy`],
     ['Italian browser, terms', req('/terms', IT), `${O}/it/terms`],
@@ -100,9 +102,9 @@ const SRC = path.join(SITE, 'functions', '_middleware.js');
     .map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
   check('SECURITY_HEADERS equal _headers /*', () => assert.deepStrictEqual(fn.SECURITY_HEADERS, fromFile));
 
-  // ── _routes.json runs the function on exactly the four root pages ─────
+  // ── _routes.json runs the function on exactly the English root pages ─────
   const routes = JSON.parse(fs.readFileSync(path.join(SITE, '_routes.json'), 'utf8'));
-  check('_routes.json include', () => assert.deepStrictEqual(routes.include.slice().sort(), ['/', '/privacy', '/support', '/terms']));
+  check('_routes.json include', () => assert.deepStrictEqual(routes.include.slice().sort(), ['/', '/finance', '/minimalist', '/privacy', '/support', '/terms']));
 
   if (failures.length) {
     console.log(`${failures.length} of ${total} checks failed:`);

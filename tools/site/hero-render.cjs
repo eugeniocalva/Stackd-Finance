@@ -74,14 +74,14 @@ function scene(lang, format) {
   const [W, H] = format.split('x');
   return fill(SCENE, {
     ...FORMATS[format], W, H, LANG: lang,
-    TITLE: heroTitle(S[lang].home.hero.h1),
-    EYEBROW_TEXT: S[lang].home.hero.eyebrow,
+    TITLE: heroTitle(S[lang].finance.hero.h1),
+    EYEBROW_TEXT: S[lang].finance.hero.eyebrow,
   });
 }
 
-// The generated home page must carry the title pages.cjs builds from today's strings.
+// The generated Finance page must carry the title pages.cjs builds from today's strings.
 function sitePage(lang, html) {
-  if (!html.includes(heroTitle(S[lang].home.hero.h1))) throw new Error(`${lang} home page is out of date: run node tools/site/pages.cjs`);
+  if (!html.includes(heroTitle(S[lang].finance.hero.h1))) throw new Error(`${lang} Finance page is out of date: run node tools/site/pages.cjs`);
   return html;
 }
 
@@ -100,10 +100,10 @@ function serve() {
     const send = (type, body) => { res.setHeader('content-type', type); res.setHeader('cache-control', 'no-store'); res.end(body); };
     try {
       if (url.pathname === '/__hero/scene') return send(TYPES['.html'], held(url, scene(url.searchParams.get('lang') || 'en', url.searchParams.get('format') || '1920x1080')));
-      const home = /^\/(?:(fr|it|es|pt)\/)?$/.exec(url.pathname);
+      const home = /^\/(?:(fr|it|es|pt)\/)?finance$/.exec(url.pathname);
       if (home) {
         const lang = home[1] || 'en';
-        return send(TYPES['.html'], held(url, sitePage(lang, fs.readFileSync(path.join(SITE, home[1] || '', 'index.html'), 'utf8'))));
+        return send(TYPES['.html'], held(url, sitePage(lang, fs.readFileSync(path.join(SITE, home[1] || '', 'finance.html'), 'utf8'))));
       }
       const file = path.join(SITE, decodeURIComponent(url.pathname));
       if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }
@@ -166,7 +166,7 @@ function variants(kind) {
       const [w, h] = format.split('x').map(Number);
       out.push({ kind, lang, theme, format, w, h, name: `scene-${lang}-${format}-${theme}`, path: `/__hero/scene?lang=${lang}&format=${format}` });
     } else for (const w of opt.widths) for (const dpr of opt.dprs || [WIDTHS[w][1]]) {
-      out.push({ kind, lang, theme, w, h: WIDTHS[w][0], dpr, name: `site-${lang}-${w}@${dpr}x-${theme}${ENGINE === 'chromium' ? '' : `-${ENGINE}`}`, path: lang === 'en' ? '/' : `/${lang}/` });
+      out.push({ kind, lang, theme, w, h: WIDTHS[w][0], dpr, name: `site-${lang}-${w}@${dpr}x-${theme}${ENGINE === 'chromium' ? '' : `-${ENGINE}`}`, path: lang === 'en' ? '/finance' : `/${lang}/finance` });
     }
   }
   return out;
@@ -350,7 +350,7 @@ async function verifySite(base) {
   try {
     for (const v of variants('site')) {
       const bad = (msg) => problems.push(`${v.name}: ${msg}`);
-      const plain = S[v.lang].home.hero.h1.replace(/<[^>]+>/g, '');
+      const plain = S[v.lang].finance.hero.h1.replace(/<[^>]+>/g, '');
       const hashes = [];
       let layout;
       for (const [run, browser] of browsers.entries()) {
@@ -461,7 +461,7 @@ async function frames(browser, base) {
   const base = `http://127.0.0.1:${srv.address().port}`;
   if (args.serve) {
     console.log(`Serving on ${base} — Ctrl+C to stop.`);
-    for (const l of opt.langs) console.log(`  ${base}/__hero/scene?lang=${l}&format=${opt.formats[0]}   ${base}${l === 'en' ? '/' : `/${l}/`}`);
+    for (const l of opt.langs) console.log(`  ${base}/__hero/scene?lang=${l}&format=${opt.formats[0]}   ${base}${l === 'en' ? '/' : `/${l}/`}finance`);
     return;
   }
   try {

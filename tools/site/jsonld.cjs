@@ -1,5 +1,5 @@
-// Structured data (schema.org JSON-LD) for the generated Home and Support
-// pages, and the check that reads it back out of the written HTML.
+// Structured data (schema.org JSON-LD) for the generated Home, Finance,
+// Minimalist and Support pages, and the check that reads it back out of the written HTML.
 //
 //   node tools/site/jsonld.cjs
 //
@@ -52,28 +52,36 @@ const script = (data) => {
 // The Play badge's link in that language, as pages.cjs writes it (unescaped).
 const playUrl = (lang) => L.playUrl(lang).replace(/&amp;/g, '&');
 
+const website = () => ({
+  '@type': 'WebSite',
+  '@id': `${ORIGIN}/#website`,
+  name: STUDIO,
+  url: `${ORIGIN}/`,
+  inLanguage: LANGS.filter(l => S[l]),
+  publisher: { '@id': STUDIO_ID }
+});
+
 const studio = () => ({ '@type': 'Organization', '@id': STUDIO_ID, name: STUDIO, url: `${ORIGIN}/` });
 
-const home = (lang) => script({
+const questions = (list) => list.map(x => ({
+  '@type': 'Question',
+  name: plain(x.q),
+  acceptedAnswer: { '@type': 'Answer', text: plain(x.a) }
+}));
+
+const home = () => script({ '@context': 'https://schema.org', '@graph': [studio(), website()] });
+
+const finance = (lang) => script({
   '@context': 'https://schema.org',
   '@graph': [
     studio(),
     {
-      '@type': 'WebSite',
-      '@id': `${ORIGIN}/#website`,
-      name: STUDIO,
-      url: `${ORIGIN}/`,
-      inLanguage: LANGS.filter(l => S[l]),
-      publisher: { '@id': STUDIO_ID }
-    },
-    {
       '@type': 'MobileApplication',
-      '@id': `${urlFor(lang, '')}#app`,
-      name: "Stack'd",
+      '@id': `${urlFor(lang, 'finance')}#app`,
       // The store listings' name (docs/store-listing.md, D5).
-      alternateName: "Stack'd Finance",
-      description: plain(S[lang].home.hero.lede),
-      url: urlFor(lang, ''),
+      name: "Stack'd Finance",
+      description: plain(S[lang].finance.hero.lede),
+      url: urlFor(lang, 'finance'),
       inLanguage: lang,
       operatingSystem: 'Android, iOS',
       applicationCategory: 'FinanceApplication',
@@ -87,6 +95,30 @@ const home = (lang) => script({
   ]
 });
 
+// Stack'd Minimalist: the web app, and the page's own questions.
+const minimalist = (lang) => script({
+  '@context': 'https://schema.org',
+  '@graph': [
+    studio(),
+    {
+      '@type': 'WebApplication',
+      '@id': `${urlFor(lang, 'minimalist')}#app`,
+      name: "Stack'd Minimalist",
+      description: plain(S[lang].minimalist.hero.lede),
+      url: urlFor(lang, 'minimalist'),
+      inLanguage: 'en',
+      operatingSystem: 'Any',
+      applicationCategory: 'ProductivityApplication',
+      image: `${ORIGIN}/img/og-minimalist.png`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      sameAs: [L.MINIMALIST_URLS.web],
+      author: { '@id': STUDIO_ID },
+      publisher: { '@id': STUDIO_ID }
+    },
+    { '@type': 'FAQPage', '@id': `${urlFor(lang, 'minimalist')}#questions`, inLanguage: lang, mainEntity: questions(S[lang].minimalist.faq) }
+  ]
+});
+
 const faq = (lang) => {
   const p = S[lang].support;
   return script({
@@ -94,16 +126,12 @@ const faq = (lang) => {
     '@type': 'FAQPage',
     url: urlFor(lang, 'support'),
     inLanguage: lang,
-    mainEntity: [...p.faq, ...p.buy].map(x => ({
-      '@type': 'Question',
-      name: plain(x.q),
-      acceptedAnswer: { '@type': 'Answer', text: plain(x.a) }
-    }))
+    mainEntity: questions([...p.faq, ...p.buy])
   });
 };
 
 // ── Check ──────────────────────────────────────────────────────────────────
-// kind: 'home' | 'support'. Returns a list of problems (empty = fine).
+// kind: 'home' | 'finance' | 'minimalist' | 'support'. Returns a list of problems (empty = fine).
 const blocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const nodes = (data) => (data['@graph'] || [data]);
 
@@ -120,8 +148,13 @@ const check = (rel, html, kind) => {
     if (data['@context'] !== 'https://schema.org') out.push(`${rel}: @context is not https://schema.org`);
     const all = nodes(data);
     if (kind === 'home') {
-      const app = all.find(n => n['@type'] === 'MobileApplication');
-      if (!app) { out.push(`${rel}: no MobileApplication`); continue; }
+      for (const t of ['Organization', 'WebSite']) if (!all.some(n => n['@type'] === t)) out.push(`${rel}: no ${t}`);
+      continue;
+    }
+    if (kind !== 'support') {
+      const type = kind === 'finance' ? 'MobileApplication' : 'WebApplication';
+      const app = all.find(n => n['@type'] === type);
+      if (!app) { out.push(`${rel}: no ${type}`); continue; }
       // Google's software-app rich result: name + offers.price (or a rating,
       // which we do not have and must not invent).
       if (!app.name) out.push(`${rel}: app has no name`);
@@ -131,9 +164,11 @@ const check = (rel, html, kind) => {
       for (const u of app.sameAs || []) if (!html.includes(`href="${u.replace(/&/g, '&amp;')}"`)) out.push(`${rel}: ${u} is not a link on the page`);
       const ids = new Set(all.map(n => n['@id']).filter(Boolean));
       for (const k of ['author', 'publisher']) if (!app[k] || !ids.has(app[k]['@id'])) out.push(`${rel}: app ${k} does not resolve`);
-    } else {
-      if (data['@type'] !== 'FAQPage') { out.push(`${rel}: not a FAQPage`); continue; }
-      const qs = data.mainEntity || [];
+    }
+    if (kind !== 'finance') {
+      const page = all.find(n => n['@type'] === 'FAQPage');
+      if (!page) { out.push(`${rel}: no FAQPage`); continue; }
+      const qs = page.mainEntity || [];
       if (!qs.length) out.push(`${rel}: FAQPage has no mainEntity`);
       qs.forEach((q, i) => {
         if (q['@type'] !== 'Question' || !q.name) out.push(`${rel}: mainEntity[${i}] is not a named Question`);
@@ -149,14 +184,14 @@ const check = (rel, html, kind) => {
   return out;
 };
 
-module.exports = { home, faq, check, plain };
+module.exports = { home, finance, minimalist, faq, check, plain };
 
 if (require.main === module) {
   const problems = [];
   let n = 0;
   for (const lang of LANGS) {
     const dir = lang === 'en' ? '' : `${lang}/`;
-    for (const [file, kind] of [['index.html', 'home'], ['support.html', 'support']]) {
+    for (const [file, kind] of [['index.html', 'home'], ['finance.html', 'finance'], ['minimalist.html', 'minimalist'], ['support.html', 'support']]) {
       const rel = dir + file;
       const f = path.join(L.SITE, rel);
       if (!fs.existsSync(f)) { problems.push(`${rel}: missing`); continue; }
